@@ -2,7 +2,7 @@
 // once everyone has guessed. Keep the two about even, or people will just guess.
 
 const LINES = String.raw`
-T | Wombats do cube-shaped poos | Their guts mould it into cubes, which handily don't roll away
+T | Elephants can't jump | An adult can't get all four feet off the ground at once
 T | A group of flamingos is called a flamboyance | And they earn it
 T | Sea otters sometimes hold hands while they sleep | It stops them drifting apart
 T | Octopuses have three hearts | Two for the gills, one for everything else
@@ -21,7 +21,7 @@ T | Some lizards squirt blood out of their eyes | Horned lizards do it to put of
 T | Cats can't taste sweetness | They don't have a working gene for it
 T | If you shaved a tiger, it would still have stripes | The pattern is on the skin too. Please don't check
 T | Underneath all that fur, a polar bear's skin is black | The fur isn't really white either
-T | Some monkeys wash their hands and feet in their own wee | Capuchins do it, possibly to flirt
+T | Most of an octopus's brain cells are in its arms | Each arm can more or less think for itself
 T | A giraffe has the same number of neck bones as you | Seven each. Theirs are just enormous
 T | Flamingos are born grey | The pink comes from their food
 T | A woodpecker's tongue wraps around the back of its skull | It's too long to store anywhere else
@@ -34,22 +34,22 @@ T | Rats giggle when you tickle them | It's too high-pitched for us to hear
 T | Hippos ooze a red liquid that looks like blood | It works as sunscreen
 T | One type of jellyfish can turn itself young again | It goes back to being a polyp and starts over
 T | Some frogs freeze in winter, then thaw out and hop away | Wood frogs do it. Their hearts stop and restart
-T | Herring communicate by farting | Or so the scientists who recorded it think
-T | Clownfish can change sex | Which would have made Finding Nemo a very different film
+T | Squirrels plant trees by forgetting where they buried their nuts | Terrible memory, excellent gardeners
+T | Hummingbirds can fly backwards | They can hover upside down for a moment, too
 T | The platypus is venomous | Males have a venomous spur on each back leg
 T | The platypus doesn't have a stomach | Its food goes straight from throat to gut
-T | Lobsters wee out of their faces | They squirt it at each other in fights and flirting
-T | Many white tropical beaches are largely made of fish poo | Parrotfish eat coral and out comes sand
+T | Bees can learn to recognise a human face | Scientists trained them with photos and sugar water
+T | An owl can't move its eyes | They're shaped like tubes, so it has to turn its whole head
 T | An elephant is pregnant for nearly two years | About 22 months
 T | Cheetahs can't roar | They chirp and meow instead
 T | An ostrich's eye is bigger than its brain | It shows
-T | Some female dragonflies play dead to avoid males | They drop out of the sky and lie still until he leaves
-T | Some turtles can breathe through their bums | It gets them through winter underwater
+T | Ravens can learn to copy human speech | Tame ones can be better at it than some parrots
+T | The word "robot" comes from a Czech word for forced labour | It was made famous by a play in 1920
 T | Some birds stay in the air for ten months without landing | Common swifts eat and sleep up there
 T | A cockroach can live for a week or more without its head | It breathes through its body. Thirst gets it in the end
 T | There are sharks alive today that may be older than the United States | Greenland sharks can live for well over 250 years
 T | A crocodile can't stick its tongue out | It's held down by a membrane
-T | Female kangaroos have three vaginas | Two for sperm, one for birth
+T | A well-shuffled pack of cards is almost certainly in an order nobody has ever seen before | There are more possible orders than atoms on Earth
 T | Ants don't have lungs | They breathe through holes in their sides
 T | A newborn kangaroo is about the size of a jelly bean | The rest of the growing happens in the pouch
 T | Dogs can catch a yawn from a person | It works better with someone they know
@@ -80,7 +80,7 @@ T | The man who designed the Pringles tube was buried in one | Some of his ashes
 T | Dr Pepper is older than Coca-Cola | By a year: 1885 and 1886
 T | The United States once banned sliced bread | For a couple of months in 1943, to help the war effort. People were furious
 T | There's a Sardinian cheese that is served full of live maggots | Casu marzu. They can jump, too
-T | One of the world's priciest coffees is picked out of animal poo | The animal is a civet
+T | The Leaning Tower of Pisa took about 200 years to build | It started leaning while they were still building it
 T | In Japan, KFC is a traditional Christmas dinner | It started with an ad campaign in the 1970s
 T | Broccoli, cabbage, kale and Brussels sprouts are the same species | One plant, many disguises
 T | Most of the wasabi you've eaten was probably horseradish | Real wasabi is expensive and loses its flavour fast
@@ -108,8 +108,8 @@ T | London once had a deadly flood of beer | A giant vat burst in 1814
 T | A wave of treacle once killed 21 people in Boston | 1919. It moved at about 35 miles an hour
 T | The Great Fire of London has fewer than ten recorded deaths | The real number was probably higher
 T | A con man once sold the Eiffel Tower for scrap | Victor Lustig. It went so well that he tried it again
-T | The Romans cleaned their clothes with wee | The ammonia gets stains out
-T | A Roman emperor put a tax on urine | Vespasian. "Money doesn't stink," he supposedly said
+T | The first game of basketball used peach baskets | Someone had to fetch the ball out every time
+T | Amazon was originally called Cadabra | It was changed after a lawyer heard it as "cadaver"
 T | Tutankhamun was buried with a dagger made from a meteorite | Iron from space, 3,300 years ago
 T | A dead pope was once dug up and put on trial | He was propped on a throne in 897. He lost
 T | Animals used to be put on trial for murder | A pig was hanged in France in 1386
@@ -120,10 +120,10 @@ T | A US president's parrot was thrown out of his funeral for swearing | Andrew 
 T | Winston Churchill got a doctor's note so he could drink during Prohibition | It recommended alcohol "especially at meal times"
 T | Britain used to tax people by how many windows they had | So people bricked them up. You can still see some
 T | Russia once had a tax on beards | Peter the Great. You got a token to prove you'd paid
-T | Henry VIII had a servant whose job was helping him use the toilet | The Groom of the Stool. It was a sought-after post
+T | Nokia started out making paper | In 1865. It went on to make rubber boots
 T | Bubble wrap was invented as wallpaper | It was not a hit
 T | Play-Doh started out as a cleaning product | It got soot off wallpaper
-T | Viagra was meant to be a heart drug | The men in the trial noticed something else
+T | The first person to go over Niagara Falls in a barrel and live was a 63-year-old teacher | Annie Edson Taylor, in 1901. She didn't recommend it
 T | The treadmill was invented as a punishment for prisoners | It still is, for some of us
 T | The owner of the Segway company died after riding one off a cliff | Jimi Heselden, in 2010
 T | The first computer mouse was made of wood | It had one button and two wheels
@@ -177,7 +177,7 @@ T | Your kitchen sponge probably has more bacteria than your toilet seat | Sleep
 T | A kilo of feathers and a kilo of gold weigh the same, but an ounce of gold is heavier than an ounce of feathers | Gold is weighed in troy ounces, which are bigger
 T | The cash machines at the Vatican have a Latin option | Some of them do. Carpe cash
 T | There's a town in Norway called Hell, and it freezes over | Most winters
-T | An Austrian village changed its name because of the attention it got from English speakers | It's Fugging now. You can work out the rest
+T | One of the Titanic's four funnels was mostly for show | Only three were connected to the furnaces
 T | France's longest land border is with Brazil | French Guiana is part of France
 T | Reno, Nevada is further west than Los Angeles | California leans
 T | The biggest desert in the world is Antarctica | It hardly ever snows or rains there
@@ -201,7 +201,7 @@ T | Shaggy from Scooby-Doo is really called Norville | Norville Rogers. Zoinks
 T | Monopoly was based on a game about how awful landlords are | Lizzie Magie designed it as a warning
 T | Pixar once accidentally deleted most of Toy Story 2 | A new mum's home copy saved it
 T | M&M's turned down the chance to be in E.T. | So the sweets were Reese's Pieces, and sales shot up
-T | Some of the raptor noises in Jurassic Park are tortoises having sex | The sound designer admitted it
+T | The footprints on the Moon could last for millions of years | There's no wind or rain to wipe them away
 T | The green code in The Matrix is made of sushi recipes | The designer scanned his wife's cookbooks
 T | Dolly Parton says she entered a Dolly Parton lookalike contest and lost | To a man
 T | The first video game played in space was Tetris | A cosmonaut took his Game Boy up in 1993
@@ -222,7 +222,7 @@ T | As a teenager, Christopher Walken worked with a circus lion | She was called
 T | Steve Buscemi used to be a firefighter | In New York, before the acting took off
 T | Pope Francis once worked as a nightclub bouncer | In Buenos Aires, as a student
 T | Whoopi Goldberg used to do make-up for dead people | She worked in a funeral parlour
-T | The dot on top of an i has a name | It's a tittle. Grow up
+T | The dot on top of an i has a name | It's called a tittle
 T | The first known use of the word "nerd" in print is in a Dr Seuss book | If I Ran the Zoo, 1950
 T | You can type the word "typewriter" using only the top row of the keyboard | You're checking now
 T | "Goodbye" started out as "God be with you" | It got squashed over the years
@@ -277,7 +277,7 @@ L | Bees never sleep | They do, and some hold each other's feet
 L | Every type of bee dies after it stings you | It's mostly honeybees. The rest can go again
 L | Wild piranhas regularly strip whole cows to the bone in under a minute | The legend grew from a show put on for Theodore Roosevelt with starved fish
 L | Hippos are excellent swimmers | They can't swim. They walk along the bottom
-L | A sloth goes to the toilet about ten times a day | About once a week, and it climbs down specially
+L | Penguins don't have knees | They do. They're hidden under all the feathers
 L | The cheetah is the fastest animal in the world | A diving peregrine falcon does over 200 mph
 L | Dolphins sleep curled up on the seabed | They rest half their brain at a time so they can keep breathing
 L | Under its stripes, a zebra's skin is white | It's black
@@ -317,7 +317,7 @@ L | A pint of Guinness has twice the calories of a pint of lager | It's about th
 L | Real tequila comes with a worm in the bottle | That's some mezcals, and it's a moth larva
 L | A strong coffee will sober you up | It makes you a wide-awake drunk
 L | A shot of brandy warms you up when you're freezing | You feel warm because you're losing heat faster
-L | Beer before wine gives you a milder hangover than wine before beer | Scientists got volunteers drunk to check. No difference
+L | Guinea pigs come from Guinea | They're from South America, and they're not pigs
 L | Champagne was invented by a monk called Dom Pérignon | Fizzy wine was around before him, and he tried to get rid of the bubbles
 L | Sake is a spirit, like vodka | It's brewed, more like beer
 L | "Vodka" is the Russian word for fire | It means something like "little water"
@@ -337,7 +337,7 @@ L | Green tea and black tea come from different plants | Same leaves, processed 
 L | The little "baby carrots" in bags are a special miniature breed | They're big ugly ones, whittled down
 L | Brown eggs are better for you than white ones | The colour just depends on the hen
 L | Red and green peppers are different vegetables | Green ones just haven't ripened yet
-L | Corn flakes were invented as an aphrodisiac | Quite the opposite. Dr Kellogg thought bland food calmed people down
+L | Coral is a plant | It's made by thousands of tiny animals
 L | Marmite is made from beef | It's yeast left over from brewing beer
 L | Haggis is traditionally cooked in a sheep's bladder | It's the stomach. Much better
 L | Buffalo wings used to be made with buffalo | They're from Buffalo, New York
@@ -365,7 +365,7 @@ L | Gladiators nearly always fought to the death | They were expensive. Most wal
 L | A vomitorium was a room where Romans threw up between courses | It was a stadium exit
 L | Emperor Nero played the fiddle while Rome burned | The fiddle was about 1,000 years away
 L | The iron maiden was a medieval torture device | It was made up in the 18th century to impress people
-L | Crusaders locked their wives in chastity belts | That's a later joke that got taken seriously
+L | Knights in armour had to be lifted onto their horses with a crane | They could jump on by themselves, and some could do cartwheels
 L | Real pirates said "Arrr" | That comes from a 1950 film of Treasure Island
 L | George Washington had wooden teeth | They were ivory, metal and other people's teeth
 L | The Salem witches were burned at the stake | Most were hanged
@@ -418,8 +418,8 @@ L | Your eyeballs are the same size now as when you were born | They grow, mostl
 L | Your heart stops when you sneeze | It might change rhythm for a moment, but it carries on
 L | Identical twins have identical fingerprints | They're shaped in the womb, so they're different
 L | If you stop exercising, your muscle turns into fat | They're different tissue. One shrinks, the other grows
-L | Human wee is sterile | It has bacteria in it like everything else
-L | Weeing on a jellyfish sting helps | It can make it worse. Friends lied to you
+L | Your funny bone is a bone | It's a nerve, which is why it's not funny
+L | Starfish are fish | They have no gills, no scales and no brain
 L | An adult has 306 bones | It's 206
 L | The tongue is the strongest muscle in your body | By force for its weight, it's your jaw
 L | Humans evolved from chimpanzees | We share an ancestor. They're cousins, not grandparents

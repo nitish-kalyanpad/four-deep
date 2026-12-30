@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createRoom, join, act, viewFor, setConnected, removePlayer, GAMES } from "../js/engine.js";
+import { createRoom, join, act, botMove, viewFor, setConnected, removePlayer, GAMES } from "../js/engine.js";
 import { FACTS } from "../js/facts.js";
 import * as content from "../js/content.js";
 import * as ui from "../js/ui.js";
@@ -50,11 +50,46 @@ test("the host's own seat cannot be claimed by name", () => {
   assert.equal(join(s, { token: "impostor-1", name: "P0" }).error, "taken");
 });
 
-test("only the host picks games, and not alone", () => {
+test("only the host picks games", () => {
   const { s, ids } = table(2);
   assert.equal(act(s, ids[1], { type: "game", game: "likely" }), false);
-  setConnected(s, ids[1], false);
-  assert.equal(act(s, ids[0], { type: "game", game: "likely" }), false);
+  assert.ok(act(s, ids[0], { type: "game", game: "likely" }));
+  assert.equal(s.players.length, 2);
+});
+
+test("starting alone: pretend players fill in and every game runs by itself between your turns", () => {
+  for (const game of GAMES) {
+    for (let seed = 1; seed <= 6; seed++) {
+      const rng = seeded(seed), { s, ids: [me] } = table(1);
+      act(s, me, { type: "game", game }, rng);
+      assert.equal(s.players.length, 4);
+      const mine = () => {
+        const other = s.players[1 + Math.floor(rng() * 3)].id;
+        return send(s, me, "next", {}, rng) || send(s, me, "vote", { id: other }, rng) || send(s, me, "answer", { value: 0 }, rng) ||
+          send(s, me, "ready", {}, rng) || send(s, me, "tap", { ms: 300 }, rng) || send(s, me, "guess", { higher: true }, rng) || send(s, me, "draw", {}, rng) ||
+          send(s, me, "pick", { id: other }, rng) || send(s, me, "rule", { text: "Rule" }, rng) || send(s, me, "choose", { what: "dare" }, rng) || send(s, me, "performed", { done: true }, rng);
+      };
+      for (let i = 0; i < 300; i++) {
+        const next = botMove(s, rng);
+        assert.ok(next ? act(s, next.id, next.action, rng) : mine(), `${game} stuck in ${s.round.game}/${s.round.stage}`);
+      }
+      assert.ok(s.n > 20);
+      act(s, me, { type: "lobby" }, rng);
+      assert.deepEqual([s.players.length, s.players[0].sips, botMove(s)], [1, 0, null]);
+    }
+  }
+});
+
+test("pretend players make way for a real one, at any moment", () => {
+  for (const game of GAMES) for (let steps = 0; steps < 12; steps++) {
+    const rng = seeded(steps + 1), { s, ids: [me] } = table(1);
+    act(s, me, { type: "game", game }, rng);
+    for (let i = 0; i < steps; i++) { const next = botMove(s, rng); if (next) act(s, next.id, next.action, rng); else { send(s, me, "answer", { value: 1 }, rng); send(s, me, "draw", {}, rng); send(s, me, "next", {}, rng); } }
+    const { id } = join(s, { token: "a-real-person", name: "Sam" }, rng);
+    assert.deepEqual(s.players.map((p) => p.name), ["P0", "Sam"]);
+    assert.ok(s.players.some((p) => p.id === s.turn));
+    assert.ok(!/undefined|NaN/.test(String(ui.round(viewFor(s, id))) + ui.round(viewFor(s, me))));
+  }
 });
 
 test("most likely: top vote-getter drinks their votes, and votes stay secret until then", () => {
@@ -245,9 +280,11 @@ test("the facts: 500, evenly split, complete and all different", () => {
   assert.ok(content.SYNC.every(([q, o]) => q && new Set(o).size === 4));
 });
 
-test("no nudity in any prompt", () => {
-  const all = JSON.stringify([content, FACTS]);
-  assert.equal(all.match(/\b(naked|nud(e|ity)|skinny.dipping|topless|undress\w*|underwear|breasts?|in the act)\b/i), null);
+// The table asked for clean, general fun. Add words here rather than relying on memory.
+test("prompts stay clean: no nudity, romance, hangovers or toilet humour", () => {
+  const off = /\b(naked|nud(e|ity)|skinny.dipping|topless|undress\w*|underwear|breasts?|in the act|kiss\w*|ex|exes|crush|crushes|fancied|flirt\w*|situationship|sex\w*|seduce|aphrodisiac|hangovers?|hungover|drunk-\w+|twerk|farts?|farting|pee|peed|poos?|wee|weeing|urine|bums?|toilet trip|vagina\w*)\b/i;
+  const all = [...Object.values(content).flat(9), ...FACTS.flatMap((f) => [f.claim, f.story])];
+  assert.deepEqual(all.filter((line) => off.test(line)), []);
 });
 
 test("spot the lie: the answer stays hidden until everyone has guessed, then the fooled pay", () => {

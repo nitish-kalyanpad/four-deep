@@ -158,9 +158,10 @@ export function lobby(v, { qr, link }) {
     ${host ? h`<div class="stakes" role="group" aria-label="What are you playing for?">${[["drinks", "With drinks", "Losers sip or do a dare"], ["points", "No drinks", "Losers take points or do a dare"]].map(([k, t, d]) =>
         h`<button data-act="stakes" data-stakes="${k}" aria-pressed="${v.stakes === k ? "true" : "false"}"><b>${t}</b><span>${d}</span></button>`)}</div>`
       : h`<p class="say">${v.stakes === "points" ? "No drinks tonight. Losers take points or do a dare, and the lowest score wins." : "Playing with drinks. Losers sip or do a dare."}</p>`}
-    <h2>${host ? (alone ? "Waiting for someone to join" : "Pick a game") : `${name(v, v.hostId)} is picking a game`}</h2>
+    ${host && alone && h`<p class="say">On your own? Pick any game and three pretend players will join in, so you can see how it works. They leave when a real person sits down.</p>`}
+    <h2>${host ? "Pick a game" : `${name(v, v.hostId)} is picking a game`}</h2>
     <ul class="menu">${Object.keys(about).map((g) => h`<li>${host
-      ? h`<button class="game" data-act="game" data-game="${g}" ${alone ? h`disabled` : ""}><b>${NAMES[g]}</b><span>${about[g]}</span></button>`
+      ? h`<button class="game" data-act="game" data-game="${g}"><b>${NAMES[g]}</b><span>${about[g]}</span></button>`
       : h`<div class="game"><b>${NAMES[g]}</b><span>${about[g]}</span></div>`}</li>`)}</ul>
     ${host && h`<ul class="guests">${v.players.filter((p) => p.id !== v.you).map((p) => h`<li>${p.name}${!p.connected && " (away)"} <button class="quiet" data-act="kick" data-id="${p.id}" aria-label="Remove ${p.name}">Remove</button></li>`)}</ul>`}
   </section>`;
@@ -245,9 +246,9 @@ const cardhead = (r, what) => h`<div class="cardhead">${card(r.card, "deal")}<h1
 function waiting(v) {
   const left = v.players.filter((p) => p.connected && !v.round.answered.includes(p.id));
   return h`<p class="wait">Waiting for ${names(v, left.map((p) => p.id))}</p>
-    ${v.you === v.hostId && h`<button class="quiet" data-act="skip">Go without ${left.length === 1 ? "them" : "them all"}</button>`}`;
+    ${v.you === v.hostId && left.some((p) => !p.bot) && h`<button class="quiet" data-act="skip">Go without ${left.length === 1 ? "them" : "them all"}</button>`}`;
 }
-const hurry = (v) => v.you === v.hostId && v.turn !== v.you && h`<button class="quiet" data-act="skip">Skip ${name(v, v.turn)}</button>`;
+const hurry = (v) => v.you === v.hostId && v.turn !== v.you && !who(v, v.turn)?.bot && h`<button class="quiet" data-act="skip">Skip ${name(v, v.turn)}</button>`;
 
 function house(v) {
   const k = v.kings, w = words(v), out = [];

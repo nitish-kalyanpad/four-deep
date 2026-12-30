@@ -3,7 +3,7 @@
 
 import { LIKELY, NEVER, SPLIT, CATEGORIES, RULES, DARES, TRUTHS, SYNC } from "./content.js";
 import { FACTS } from "./facts.js";
-import { MAX_PLAYERS, MIN_PLAYERS, MAX_SIPS_PER_ROUND, WATER_EVERY } from "./config.js";
+import { MAX_PLAYERS, PRETEND_PLAYERS, MAX_SIPS_PER_ROUND, WATER_EVERY } from "./config.js";
 
 export const DRINKS = ["pint", "wine", "tumbler", "soft"];
 export const GAMES = ["shuffle", "fib", "kings", "likely", "never", "split", "sync", "truth", "draw", "hilo"];
@@ -45,29 +45,82 @@ const here = (s) => s.players.filter((p) => p.connected);
 
 // Seats a player, or gives them their old seat back. The token is a secret only
 // that phone knows; a matching name also works if the seat's phone has dropped.
-export function join(s, { token, name, drink }) {
+export function join(s, { token, name, drink }, rng = Math.random) {
   name = cleanName(name);
   if (typeof token !== "string" || token.length < 8 || token.length > 64) return { error: "bad" };
   let p = s.players.find((q) => q.token === token);
   if (!p) {
     if (!name) return { error: "name" };
-    p = s.players.find((q) => sameName(q.name, name));
+    p = s.players.find((q) => !q.bot && sameName(q.name, name));
     if (p && (p.connected || p.id === s.hostId)) return { error: "taken" };
     if (p) p.token = token;
   }
   if (p) {
+    if (p.id !== s.hostId) removeBots(s, rng);
     p.connected = true;
     return { id: p.id };
   }
-  if (s.players.length >= MAX_PLAYERS) return { error: "full" };
-  const used = new Set(s.players.map((q) => q.color));
-  let color = 0;
-  while (used.has(color)) color++;
-  p = { id: "p" + s.nextId++, token, name, color, drink: DRINKS.includes(drink) ? drink : "pint", sips: 0, connected: true };
-  s.players.push(p);
+  if (s.players.filter((q) => !q.bot).length >= MAX_PLAYERS) return { error: "full" };
+  removeBots(s, rng); // somebody real is here
+  p = seat(s, { token, name, drink });
   s.hostId ??= p.id;
   s.turn ??= p.id;
   return { id: p.id };
+}
+
+function seat(s, { token = null, name, drink, bot = false }) {
+  const used = new Set(s.players.map((q) => q.color));
+  let color = 0;
+  while (used.has(color)) color++;
+  const p = { id: "p" + s.nextId++, token, name, color, drink: DRINKS.includes(drink) ? drink : "pint", sips: 0, connected: true, bot };
+  s.players.push(p);
+  return p;
+}
+
+/* ---------- pretend players ---------- */
+
+function addBots(s) {
+  PRETEND_PLAYERS.slice(0, MAX_PLAYERS - s.players.length)
+    .forEach((name, i) => seat(s, { name, drink: DRINKS[(i + 1) % DRINKS.length], bot: true }));
+}
+
+// Practice doesn't count, so the tally starts again once they've gone.
+function removeBots(s, rng) {
+  const bots = s.players.filter((p) => p.bot);
+  if (!bots.length) return;
+  bots.forEach((p) => removePlayer(s, p.id, rng));
+  s.players.forEach((p) => { p.sips = 0; });
+}
+
+// The next thing a pretend player would do, as { id, action }, or null if they
+// are all waiting for a person.
+export function botMove(s, rng = Math.random) {
+  const r = s.round, bots = s.players.filter((p) => p.bot);
+  if (!s.mode || !r || !bots.length || r.stage === "reveal") return null;
+  const move = (id, action) => ({ id, action: { n: s.n, stage: r.stage, ...action } });
+  const someone = (list) => list[int(rng, list.length)].id;
+
+  const wanted = COLLECTS[r.stage]?.[r.game];
+  if (wanted) {
+    const bot = bots.find((p) => !(p.id in r.in));
+    if (!bot) return null;
+    if (wanted === "ready") return move(bot.id, { type: "ready" });
+    if (wanted === "vote") return move(bot.id, { type: "vote", id: someone(s.players.filter((p) => p !== bot)) });
+    if (wanted === "answer") return move(bot.id, { type: "answer", value: int(rng, r.options?.length ?? 2) });
+    // Races are timed on each phone, so they wait to see you tap first.
+    if (here(s).some((p) => !p.bot && !(p.id in r.in))) return null;
+    return move(bot.id, rng() < 0.08 ? { type: "tap", early: true, ms: 0 } : { type: "tap", ms: 230 + int(rng, 420) });
+  }
+  const bot = bots.find((p) => p.id === s.turn);
+  if (!bot) return null;
+  return move(bot.id, {
+    guess: { type: "guess", higher: r.card?.rank < 8 },
+    draw: { type: "draw" },
+    pick: { type: "pick", id: someone(s.players.filter((p) => p !== bot)) },
+    rule: { type: "rule", text: r.idea },
+    choose: { type: "choose", what: rng() < 0.5 ? "truth" : "dare" },
+    perform: { type: "performed", done: rng() < 0.8 },
+  }[r.stage]);
 }
 
 export function setConnected(s, id, connected, rng = Math.random) {
@@ -109,7 +162,8 @@ export function act(s, pid, a, rng = Math.random) {
     case "sip": me.sips++; return true;
     case "unsip": if (!me.sips) return false; me.sips--; return true;
     case "game":
-      if (pid !== s.hostId || !GAMES.includes(a.game) || here(s).length < MIN_PLAYERS) return false;
+      if (pid !== s.hostId || !GAMES.includes(a.game)) return false;
+      if (here(s).length < 2) addBots(s);
       s.mode = a.game;
       s.kings = null;
       startRound(s, rng);
@@ -123,6 +177,7 @@ export function act(s, pid, a, rng = Math.random) {
     case "lobby":
       if (pid !== s.hostId || !s.mode) return false;
       s.mode = null; s.round = null; s.kings = null;
+      removeBots(s, rng);
       return true;
     case "kick": return pid === s.hostId && removePlayer(s, a.id, rng);
   }

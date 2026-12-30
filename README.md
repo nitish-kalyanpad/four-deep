@@ -20,6 +20,7 @@ Party games for two to six people, with drinks or without. One person opens a ta
 
 There's nothing to set. The rules follow however many people have joined, and people can join or leave mid-game.
 
+- **On your own:** pick any game and three pretend players join in, so you can see how it works. They leave when a real person sits down, and practice scores are wiped.
 - **Two:** *Never have I ever* skips the accusing and the guilty drink 1, being the only one fooled no longer costs double, *Would you rather* and *Think alike* become "do we agree?", and Kings skips choices with only one answer.
 - **Five or six:** the second slowest in *Quick draw* drinks 1 as well.
 

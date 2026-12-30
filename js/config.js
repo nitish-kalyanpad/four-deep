@@ -1,7 +1,8 @@
 // Things you might want to change.
 
 // The rules adjust themselves to however many of these seats are taken.
-export const MIN_PLAYERS = 2;
+// Start alone and pretend players fill in, so you can see how a game works.
+export const PRETEND_PLAYERS = ["Bot Rita", "Bot Tim", "Bot Bob"];
 export const MAX_PLAYERS = 6;
 export const SIPS_PER_GLASS = 10; // how many sips empty a glass on screen
 export const MAX_SIPS_PER_ROUND = 5; // no single round can ever hand out more than this

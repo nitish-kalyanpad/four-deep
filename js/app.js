@@ -34,7 +34,7 @@ let form = { name: device.get("me")?.name ?? "", drink: device.get("me")?.drink 
 function openTable(saved = null) {
   const token = saved?.token ?? newToken();
   const state = saved?.state ?? engine.createRoom(newCode(), device.get("decks"));
-  if (saved) state.players.forEach((p) => { p.connected = p.id === state.hostId; });
+  if (saved) state.players.forEach((p) => { p.connected = p.id === state.hostId || !!p.bot; });
   else engine.join(state, { token, name: form.name, drink: form.drink });
   const me = state.hostId, code = state.code;
 
@@ -44,6 +44,10 @@ function openTable(saved = null) {
     net.broadcast();
     show(engine.viewFor(state, me));
   };
+  const bots = setInterval(() => {
+    const next = engine.botMove(state);
+    if (next && engine.act(state, next.id, next.action)) refresh();
+  }, 1100);
   const net = new Host(code, {
     hello: (m) => engine.join(state, m),
     joined: refresh,
@@ -55,7 +59,7 @@ function openTable(saved = null) {
     },
     view: (id) => engine.viewFor(state, id),
     status: (s) => {
-      if (s === "clash") { game = null; return openTable(); }
+      if (s === "clash") { clearInterval(bots); game = null; return openTable(); }
       say(s === "open" ? "" : s === "unsupported" ? "This browser can't host a table. Try Chrome, Safari or Firefox."
         : s === "stuck" ? "This table seems to be open in another tab."
         : "Connecting… nobody new can join until this clears.");
@@ -69,7 +73,7 @@ function openTable(saved = null) {
       if (a.type === "kick") net.dismiss(a.id);
       refresh();
     },
-    leave: () => { net.close(); device.set("table", null); },
+    leave: () => { clearInterval(bots); net.close(); device.set("table", null); },
   };
   tab.set("seat", { role: "host", code });
   setHash(code);
