@@ -4,6 +4,7 @@ Party games for two to six people, with drinks or without. One person opens a ta
 
 | Game | How you end up drinking |
 | --- | --- |
+| Spot the lie | 500 claims, half of them true. Get fooled and drink 1, or 2 if it was only you |
 | Most likely to | Vote in secret. Whoever gets the most votes drinks that many |
 | Never have I ever | Own up on your phone. The guilty drink 1, or 2 if you're the only one |
 | Would you rather | The smaller side drinks 2. A tie costs everyone 1 |
@@ -21,6 +22,10 @@ There's nothing to set. The rules follow however many people have joined, and pe
 
 - **Two:** being the only one no longer costs double, *Would you rather* and *Think alike* become "do we agree?", and Kings skips choices with only one answer.
 - **Five or six:** the second slowest in *Quick draw* drinks 1 as well.
+
+## Different every time
+
+Every table shuffles its questions. The host's phone also remembers what it has already used, so nothing repeats from one night to the next until the whole list has been played.
 
 ## With drinks or without
 
@@ -46,7 +51,7 @@ GitHub Pages only serves files, so one phone runs the game: the one that opened 
 
 ## Make it yours
 
-- `js/content.js` has every question, dare and category. Edit freely.
+- `js/content.js` has every question, dare and category, and `js/facts.js` has the 500 claims. Edit freely.
 - `js/config.js` has the player limit, sips per glass, the cap per round and how often water comes up.
 - `js/engine.js` has the rules, `js/ui.js` the screens, `js/net.js` the connections.
 

@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRoom, join, act, viewFor, setConnected, removePlayer, GAMES } from "../js/engine.js";
+import { FACTS } from "../js/facts.js";
+import * as content from "../js/content.js";
 import * as ui from "../js/ui.js";
 import { MAX_SIPS_PER_ROUND, MAX_PLAYERS } from "../js/config.js";
 
@@ -18,6 +20,7 @@ function table(n = 4) {
   for (let i = 0; i < n; i++) join(s, { token: token(i), name: "P" + i, drink: "pint" });
   return { s, ids: s.players.map((p) => p.id) };
 }
+const hasPrompt = (s) => s.round.card?.rank === 10 || Object.keys(s.round.dares ?? {}).length > 0;
 const send = (s, id, type, extra = {}, rng) => act(s, id, { type, n: s.n, stage: s.round?.stage, ...extra }, rng);
 const sips = (s) => s.players.map((p) => p.sips);
 function drawRank(s, rank) {
@@ -199,6 +202,55 @@ test("think alike: loners pay, at every table size", () => {
   assert.equal(send(s, ids[0], "answer", { value: 4 }), false);
 });
 
+test("the facts: 500, evenly split, complete and all different", () => {
+  assert.equal(FACTS.length, 500);
+  const lies = FACTS.filter((f) => f.lie).length;
+  assert.ok(lies >= 240 && lies <= 260, `${lies} lies`);
+  assert.ok(FACTS.every((f) => f.claim && f.story && f.claim.length < 125 && !/[.!]$/.test(f.story)));
+  assert.equal(new Set(FACTS.map((f) => f.claim.toLowerCase())).size, 500);
+  for (const [name, list] of Object.entries(content)) assert.equal(new Set(list.map(String)).size, list.length, name);
+  assert.ok(content.SYNC.every(([q, o]) => q && new Set(o).size === 4));
+});
+
+test("spot the lie: the answer stays hidden until everyone has guessed, then the fooled pay", () => {
+  const { s, ids } = table(3);
+  act(s, ids[0], { type: "game", game: "fib" });
+  const { lie, story } = s.round.secret, right = lie ? 1 : 0;
+  send(s, ids[0], "answer", { value: right });
+  for (const id of ids) {
+    const v = viewFor(s, id);
+    assert.ok(!("lie" in v.round) && !("secret" in v.round) && !JSON.stringify(v).includes(story));
+  }
+  send(s, ids[1], "answer", { value: right });
+  send(s, ids[2], "answer", { value: 1 - right });
+  assert.deepEqual(sips(s), [0, 0, 2]);
+  assert.equal(viewFor(s, ids[1]).round.lie, lie);
+});
+
+test("facts: a fresh order each table, and no repeats across tables until all 500 are used", () => {
+  const seen = new Set(), openers = new Set();
+  let decks = null;
+  for (let night = 0; night < 10; night++) {
+    const s = createRoom("ABCD", decks && JSON.parse(JSON.stringify(decks)));
+    for (let i = 0; i < 2; i++) join(s, { token: token(i), name: "P" + i });
+    const ids = s.players.map((p) => p.id);
+    act(s, ids[0], { type: "game", game: "fib" });
+    openers.add(s.round.claim);
+    for (let k = 0; k < 50; k++) {
+      while (s.round.game === "water") send(s, ids[0], "next");
+      assert.ok(!seen.has(s.round.claim), "repeat");
+      seen.add(s.round.claim);
+      if (k === 49) break;
+      ids.forEach((id) => send(s, id, "answer", { value: 0 }));
+      send(s, ids[0], "next");
+    }
+    decks = s.bags;
+  }
+  assert.equal(seen.size, 500);
+  assert.equal(openers.size, 10);
+  assert.deepEqual(createRoom("ABCD", { junk: "no", bad: [1, "x"] }).bags, {});
+});
+
 test("two players: no double for being the only one, and no pointless choices in kings", () => {
   assert.deepEqual(voted("never", [1, 0]), [1, 0]);
   assert.deepEqual(voted("split", [1, 0]), [1, 1]);
@@ -293,7 +345,7 @@ test("thousands of random moves: nothing sticks, throws or over-pours", () => {
       const page = String(ui.round(viewFor(s, pid))).replace(/<[^>]*>/g, " ");
       assert.ok(!/undefined|NaN|\[object/.test(page), page);
       // Prompts can mention drinks; the game's own words must not.
-      if (dry && r.game !== "never" && r.game !== "likely" && r.game !== "split") assert.ok(!/\bdrink(s|ing)?\b(?! came)|\bsips?\b/i.test(page.replace("Words for being drunk", "")), page);
+      if (dry && ["kings", "hilo", "draw", "scores"].includes(r.game) && !hasPrompt(s)) assert.ok(!/\bdrink(s|ing)?\b(?! came)|\bsips?\b/i.test(page.replace("Words for being drunk", "")), page);
       if (r.stage === "reveal") {
         assert.ok(Object.values(r.sips).every((x) => x > 0 && x <= MAX_SIPS_PER_ROUND));
         if (rng() < 0.4) send(s, pid, "dare", {}, rng);

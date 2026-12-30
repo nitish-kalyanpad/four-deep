@@ -1,11 +1,12 @@
 // The rules. No DOM and no network in here: the host's browser feeds in
 // actions, and every phone gets its own view with the secrets taken out.
 
-import { LIKELY, NEVER, SPLIT, CATEGORIES, DARES, TRUTHS, SYNC } from "./content.js";
+import { LIKELY, NEVER, SPLIT, CATEGORIES, RULES, DARES, TRUTHS, SYNC } from "./content.js";
+import { FACTS } from "./facts.js";
 import { MAX_PLAYERS, MIN_PLAYERS, MAX_SIPS_PER_ROUND, WATER_EVERY } from "./config.js";
 
 export const DRINKS = ["pint", "wine", "tumbler", "soft"];
-export const GAMES = ["shuffle", "kings", "likely", "never", "split", "sync", "truth", "draw", "hilo"];
+export const GAMES = ["shuffle", "fib", "kings", "likely", "never", "split", "sync", "truth", "draw", "hilo"];
 export const STAKES = ["drinks", "points"]; // points is the no-drinks version
 const SHUFFLED = GAMES.filter((g) => g !== "shuffle" && g !== "kings");
 const TURN_STAGES = ["guess", "draw", "pick", "rule", "choose", "perform"];
@@ -14,16 +15,23 @@ const TIMEOUT_MS = 3000;
 
 // Which submissions each stage waits for before it can move on by itself.
 const COLLECTS = {
-  vote: { likely: "vote", never: "answer", split: "answer", sync: "answer" },
+  vote: { fib: "answer", likely: "vote", never: "answer", split: "answer", sync: "answer" },
   ready: { draw: "ready" },
   armed: { draw: "tap" },
   race: { kings: "tap" },
 };
 
-export function createRoom(code) {
+// `decks` is what this phone hadn't used up by the end of its last table. They
+// are shuffled again, so every table starts differently and nothing comes round
+// twice until a whole list is spent.
+export function createRoom(code, decks = null, rng = Math.random) {
+  const bags = {};
+  for (const [key, left] of Object.entries(decks ?? {})) {
+    if (Array.isArray(left) && left.every(Number.isInteger)) bags[key] = shuffle([...left], rng);
+  }
   return {
     code, stakes: "drinks", players: [], nextId: 1, hostId: null, mode: null, n: 0, sinceWater: 0,
-    turn: null, lastGame: null, round: null, kings: null, bags: {},
+    turn: null, lastGame: null, round: null, kings: null, bags,
   };
 }
 
@@ -209,6 +217,10 @@ function startRound(s, rng) {
   s.lastGame = game;
   if (!player(s, s.turn)?.connected) passTurn(s);
 
+  if (game === "fib") {
+    const { claim, story, lie } = deal(s, "facts", FACTS, rng);
+    s.round = { game, stage: "vote", claim, secret: { story, lie }, in: {} };
+  }
   if (game === "likely") s.round = { game, stage: "vote", prompt: deal(s, "likely", LIKELY, rng), in: {} };
   if (game === "never") s.round = { game, stage: "vote", prompt: deal(s, "never", NEVER, rng), in: {} };
   if (game === "split") s.round = { game, stage: "vote", options: deal(s, "split", SPLIT, rng), in: {} };
@@ -277,6 +289,10 @@ function finish(s, rng) {
     const guilty = entries.filter(([, v]) => v === 1);
     return reveal(s, Object.fromEntries(guilty.map(([id]) => [id, alone(guilty, entries)])));
   }
+  if (r.game === "fib") {
+    const fooled = entries.filter(([, v]) => (v === 1) !== r.secret.lie);
+    return reveal(s, Object.fromEntries(fooled.map(([id]) => [id, alone(fooled, entries)])));
+  }
   if (r.game === "sync") {
     const loners = entries.filter(([id, v]) => !entries.some(([other, w]) => other !== id && w === v));
     return reveal(s, entries.length < 2 ? {} : Object.fromEntries(loners.map(([id]) => [id, alone(loners, entries)])));
@@ -342,7 +358,10 @@ function drawKings(s, rng) {
     case 6: { const sips = all(1); delete sips[me]; reveal(s, sips); break; }
     case 7: reveal(s, {}); break;
     case 10: r.stage = "pick"; r.category = deal(s, "categories", CATEGORIES, rng); break;
-    case 11: r.stage = "rule"; break;
+    case 11: r.stage = "rule"; 
+      // Without drinks, skip the ideas that are about drinking.
+      do r.idea = deal(s, "rules", RULES, rng); while (s.stakes === "points" && /drink|sip|glass/i.test(r.idea));
+      break;
     case 12: k.queen = me; reveal(s, {}); break;
     case 13: k.count++; reveal(s, k.count === 4 ? { [me]: 5 } : {}); break;
   }
@@ -393,6 +412,7 @@ function shuffle(a, rng) {
 
 // Works through a whole list in random order before repeating anything.
 function deal(s, key, list, rng) {
+  key += list.length; // edit a list and its old deck is simply forgotten
   if (!s.bags[key]?.length) s.bags[key] = shuffle(range(list.length), rng);
   return list[s.bags[key].pop()] ?? list[0];
 }
@@ -403,8 +423,9 @@ export function viewFor(s, pid) {
   const r = s.round;
   let round = null;
   if (r) {
-    const { in: given, ...rest } = r;
+    const { in: given, secret, ...rest } = r;
     round = { ...rest };
+    if (secret && r.stage === "reveal") Object.assign(round, secret);
     if (given) {
       round.answered = Object.keys(given);
       round.mine = given[pid] ?? null;

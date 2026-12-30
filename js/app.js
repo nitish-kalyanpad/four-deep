@@ -33,13 +33,14 @@ let form = { name: device.get("me")?.name ?? "", drink: device.get("me")?.drink 
 
 function openTable(saved = null) {
   const token = saved?.token ?? newToken();
-  const state = saved?.state ?? engine.createRoom(newCode());
+  const state = saved?.state ?? engine.createRoom(newCode(), device.get("decks"));
   if (saved) state.players.forEach((p) => { p.connected = p.id === state.hostId; });
   else engine.join(state, { token, name: form.name, drink: form.drink });
   const me = state.hostId, code = state.code;
 
   const refresh = () => {
     device.set("table", { token, state, at: Date.now() });
+    device.set("decks", state.bags);
     net.broadcast();
     show(engine.viewFor(state, me));
   };
@@ -266,6 +267,7 @@ const does = {
   sip: () => { game.act({ type: "sip" }); toast(`One more ${view.stakes === "points" ? "point" : "sip"} logged. `, () => game?.act({ type: "unsip" })); },
   choose: (d) => game.act(here({ type: "choose", what: d.what })),
   performed: (d) => game.act(here({ type: "performed", done: d.done === "1" })),
+  idea: (d) => { const box = $("#rule [name=text]"); box.value = d.text; box.focus(); },
   dare: () => game.act(here({ type: "dare" })),
   dared: (d) => game.act(here({ type: "dared", done: d.done === "1" })),
   async stakes(d) {

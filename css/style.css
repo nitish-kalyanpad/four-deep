@@ -29,6 +29,7 @@ body[data-game=never] { --ground: #4D1C5C; }
 body[data-game=split] { --ground: #123F5C; }
 body[data-game=sync] { --ground: #5A2150; }
 body[data-game=truth] { --ground: #6B2A12; }
+body[data-game=fib] { --ground: #3B4310; }
 body[data-game=scores] { --ground: #1D4A2C; }
 body[data-game=draw] { --ground: #46290F; }
 body[data-game=hilo] { --ground: #0B4C4F; }
@@ -158,6 +159,7 @@ button.game:disabled { opacity: .5; } div.game { border-width: 0 0 1px; border-r
 .shout { font-size: clamp(50px, 16.5vw, 84px); line-height: .96; letter-spacing: -.02em; }
 .hit .shout { color: var(--amber); }
 .also { font-size: 19px; font-weight: 700; }
+.verdict { font: 400 27px/1.2 var(--display); color: var(--amber); margin-bottom: -8px; }
 .dare { font: 400 25px/1.25 var(--display); }
 .outcome .q { font: 600 18px/1.4 Figtree, sans-serif; }
 .tally { border-top: 1px solid var(--rule); } .tally div { display: flex; justify-content: space-between; gap: 20px; padding: 9px 0; border-bottom: 1px solid var(--rule); }

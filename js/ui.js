@@ -13,7 +13,7 @@ export const h = (parts, ...vals) => new Raw(parts.reduce((out, p, i) => out + p
 /* ---------- words ---------- */
 
 export const NAMES = {
-  shuffle: "House mix", kings: "Kings", likely: "Most likely to", never: "Never have I ever",
+  shuffle: "House mix", fib: "Spot the lie", kings: "Kings", likely: "Most likely to", never: "Never have I ever",
   split: "Would you rather", sync: "Think alike", truth: "Truth or dare", draw: "Quick draw", hilo: "Higher or lower", water: "Water round", scores: "Scores so far",
 };
 // How each game describes itself, for the number of people actually playing.
@@ -21,6 +21,7 @@ const blurbs = (v, w) => {
   const two = v.players.length === 2;
   return {
     shuffle: "A bit of everything except Kings",
+    fib: `500 ridiculous claims. Half are true. Get fooled and ${w.pay}`,
     kings: "Draw a card, do what it says, fear the fourth king",
     likely: two ? `Agree who it is and they ${w.pay}. Disagree and you both do` : `Vote in secret. The winner ${w.pays} for every vote`,
     never: `Own up on your phone. The guilty ${w.pay}`,
@@ -178,6 +179,8 @@ export function round(v) {
   if (r.stage === "vote") {
     if (mine) return h`<section>${title}${question(r)}${waiting(v)}</section>`;
     if (r.game === "likely") return h`<section>${title}${question(r)}<div class="picks">${v.players.map((p) => pick(v, p, "vote"))}</div></section>`;
+    if (r.game === "fib") return h`<section>${title}${question(r)}<div class="pair">
+      <button class="slab a" data-act="answer" data-value="0">True</button><button class="slab b" data-act="answer" data-value="1">Lie</button></div></section>`;
     if (r.game === "never") return h`<section>${title}${question(r)}<div class="pair">
       <button class="slab a" data-act="answer" data-value="1">I have</button><button class="slab b" data-act="answer" data-value="0">Never</button></div></section>`;
     if (r.game === "sync") return h`<section>${title}${question(r)}<div class="picks">${r.options.map((o, i) => h`<button class="slab tone${i}" data-act="answer" data-value="${i}">${o}</button>`)}</div></section>`;
@@ -219,12 +222,13 @@ export function round(v) {
     ${myTurn ? h`<div class="picks">${v.players.filter((p) => p.id !== v.you || r.card.rank > 8).map((p) => pick(v, p, "pick"))}</div>`
       : h`<p class="wait">${turn} ${r.card.rank > 8 ? "is keeping score" : "is choosing"}</p>${hurry(v)}`}</section>`;
   if (r.stage === "rule") return h`<section>${title}${cardhead(r, what)}<p class="say">${how}</p>
-    ${myTurn ? h`<form id="rule"><label class="field"><span>Your rule</span><input name="text" maxlength="70" autocomplete="off" enterkeyhint="done" placeholder="No first names"></label><button class="big">Make it law</button></form>`
+    ${myTurn ? h`<form id="rule"><label class="field"><span>Your rule</span><input name="text" maxlength="70" autocomplete="off" enterkeyhint="done" placeholder="No first names"></label><button class="big">Make it law</button><button type="button" class="line" data-act="idea" data-text="${r.idea}">Stuck? How about: ${r.idea}</button></form>`
       : h`<p class="wait">${turn} is writing a rule</p>${hurry(v)}`}</section>`;
 }
 
 const question = (r) => r.game === "split"
   ? h`<h1 class="q">${r.options[0]}, or ${lower(r.options[1])}?</h1>`
+  : r.game === "fib" ? h`<h1 class="q">${r.claim}</h1>`
   : r.game === "sync" ? h`<h1 class="q">${r.prompt}?</h1>`
   : h`<h1 class="q">${r.game === "likely" ? "Who's most likely to " : "Never have I ever "}${r.prompt}${r.game === "likely" ? "?" : ""}</h1>`;
 const lower = (s) => s[0].toLowerCase() + s.slice(1);
@@ -260,6 +264,7 @@ function result(v) {
   const nobody = !mine && !others.length;
   return h`<section class="outcome ${mine ? "hit" : ""}"><p class="kicker">${NAMES[r.game]}</p>
     ${r.game === "kings" && kingsWhy(v)}
+    ${r.game === "fib" && h`<p class="verdict">${r.lie ? "That's a lie" : "That's true"}</p>`}
     <h1 class="shout">${dare?.state === "doing" ? "Dare!" : dare?.state === "done" ? "You're off the hook" : mine ? w.shout(mine) : nobody ? w.none : "You're safe"}</h1>
     ${dare?.state === "doing" ? h`<p class="dare">${dare.text}</p><button class="big" data-act="dared" data-done="1">Did it</button><button class="line" data-act="dared">No chance, I'll ${w.owe(mine)}</button>`
       : mine && !dare && r.game !== "truth" ? h`<button class="line" data-act="dare">Do a dare instead</button>` : ""}
@@ -306,6 +311,8 @@ function why(v) {
     const rows = v.players.map((p) => [p, voters(p.id)]).filter(([, x]) => x.length).sort((a, b) => b[1].length - a[1].length);
     return h`${question(r)}<dl class="tally">${rows.map(([p, x]) => h`<div><dt>${name(v, p.id)}</dt><dd>${count(x.length, "vote")} from ${lcList(v, x)}</dd></div>`)}</dl>`;
   }
+  if (r.game === "fib") return h`${question(r)}<p class="say">${r.story}.</p>
+    <dl class="tally"><div><dt>Got it</dt><dd>${names(v, voters(r.lie ? 1 : 0)) || "Nobody"}</dd></div><div><dt>Fooled</dt><dd>${names(v, voters(r.lie ? 0 : 1)) || "Nobody"}</dd></div></dl>`;
   if (r.game === "never") return h`${question(r)}<dl class="tally">
     <div><dt>Have</dt><dd>${names(v, voters(1)) || "Nobody, apparently"}</dd></div><div><dt>Never</dt><dd>${names(v, voters(0)) || "Nobody"}</dd></div></dl>`;
   if (r.game === "truth") return h`<p class="say">${r.done === undefined ? "Skipped." : r.what === "truth" ? (r.done ? `${name(v, r.by)} answered. Believe it or don't.` : `${name(v, r.by)} wouldn't say.`) : r.done ? `${name(v, r.by)} did the dare.` : `${name(v, r.by)} backed out.`}</p>`;
