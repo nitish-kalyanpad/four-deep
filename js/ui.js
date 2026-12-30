@@ -13,7 +13,7 @@ export const h = (parts, ...vals) => new Raw(parts.reduce((out, p, i) => out + p
 /* ---------- words ---------- */
 
 export const NAMES = {
-  shuffle: "House mix", fib: "Spot the lie", kings: "Kings", likely: "Most likely to", never: "Never have I ever",
+  shuffle: "House mix", fib: "Spot the lie", liar: "Find the liar", kings: "Kings", likely: "Most likely to", never: "Never have I ever",
   split: "Would you rather", sync: "Think alike", truth: "Truth or dare", draw: "Quick draw", hilo: "Higher or lower", water: "Water round", scores: "Scores so far",
 };
 // How each game describes itself, for the number of people actually playing.
@@ -22,6 +22,7 @@ const blurbs = (v, w) => {
   return {
     shuffle: "A bit of everything except Kings",
     fib: `500 ridiculous claims. Half are true. Get fooled and ${w.pay}`,
+    liar: "You all share a secret, except one of you. Talk, then vote",
     kings: "Draw a card, do what it says, fear the fourth king",
     likely: two ? `Agree who it is and they ${w.pay}. Disagree and you both do` : `Vote in secret. The winner ${w.pays} for every vote`,
     never: two ? `Own up on your phone. The guilty ${w.pay}` : "Own up in secret, then work out who did it",
@@ -147,7 +148,7 @@ function raw(s) { return new Raw(s); }
 
 export function lobby(v, { qr, link }) {
   const host = v.you === v.hostId, alone = v.players.filter((p) => p.connected).length < 2;
-  const w = words(v), about = blurbs(v, w), seats = v.players.length, room = MAX_PLAYERS - seats;
+  const w = words(v), about = blurbs(v, w), locked = (g) => g === "liar" && v.players.filter((p) => p.connected).length === 2, seats = v.players.length, room = MAX_PLAYERS - seats;
   return h`<section class="lobby">
     <div class="invite"><div>
       <p>Table code</p><h1 class="bigcode">${v.code}</h1>
@@ -161,7 +162,7 @@ export function lobby(v, { qr, link }) {
     ${host && alone && h`<p class="say">On your own? Pick any game and three pretend players will join in, so you can see how it works. They leave when a real person sits down.</p>`}
     <h2>${host ? "Pick a game" : `${name(v, v.hostId)} is picking a game`}</h2>
     <ul class="menu">${Object.keys(about).map((g) => h`<li>${host
-      ? h`<button class="game" data-act="game" data-game="${g}"><b>${NAMES[g]}</b><span>${about[g]}</span></button>`
+      ? h`<button class="game" data-act="game" data-game="${g}" ${locked(g) ? h`disabled` : ""}><b>${NAMES[g]}</b><span>${locked(g) ? "Needs three or more players" : about[g]}</span></button>`
       : h`<div class="game"><b>${NAMES[g]}</b><span>${about[g]}</span></div>`}</li>`)}</ul>
     ${host && h`<ul class="guests">${v.players.filter((p) => p.id !== v.you).map((p) => h`<li>${p.name}${!p.connected && " (away)"} <button class="quiet" data-act="kick" data-id="${p.id}" aria-label="Remove ${p.name}">Remove</button></li>`)}</ul>`}
   </section>`;
@@ -190,6 +191,15 @@ export function round(v) {
       <button class="slab b" data-act="answer" data-value="1">${r.options[1]}</button></div></section>`;
   }
 
+  if (r.game === "liar") {
+    const said = r.clues && h`<dl class="tally">${Object.entries(r.clues).filter(([id]) => who(v, id)).map(([id, text]) => h`<div><dt>${name(v, id)}</dt><dd>“${text}”</dd></div>`)}</dl>`;
+    if (r.stage === "brief") return h`<section>${title}<p class="say">Your secret. Don't show anyone:</p><h1 class="q">${r.statement}</h1>
+      <p class="say">One of you has a different one, and it could be you. Take turns saying one thing about yours, as if it really happened. Too vague looks guilty. Too clear helps the liar.</p>
+      ${said || h`<p class="wait">${r.first === v.you ? "You start" : `${name(v, r.first)} starts`}, then go along the glasses</p>`}
+      ${mine ? waiting(v) : h`<button class="big" data-act="ready">Everyone's had a turn</button>`}</section>`;
+    return h`<section>${title}<h1>Who's the liar?</h1><p class="say">Yours was: ${r.statement}</p>${said}
+      ${mine ? waiting(v) : h`<div class="picks">${v.players.filter((p) => p.id !== v.you).map((p) => pick(v, p, "vote"))}</div>`}</section>`;
+  }
   if (r.stage === "accuse") {
     const guess = `${r.count === 1 ? "One of you has" : `${r.count} of you have`} done it. ${mine ? "" : "Who?"}`;
     return h`<section>${title}<p class="say">Never have I ever ${r.prompt}</p><h1>${guess}</h1>
@@ -272,6 +282,7 @@ function result(v) {
   const nobody = !mine && !others.length;
   return h`<section class="outcome ${mine ? "hit" : ""}"><p class="kicker">${NAMES[r.game]}</p>
     ${r.game === "kings" && kingsWhy(v)}
+    ${r.game === "liar" && !r.void && h`<p class="verdict">${r.liar === v.you ? "You were the liar" : `${name(v, r.liar)} was the liar`}</p>`}
     ${r.game === "fib" && h`<p class="verdict">${r.lie ? "That's a lie" : "That's true"}</p>`}
     <h1 class="shout">${dare?.state === "doing" ? "Dare!" : dare?.state === "done" ? "You're off the hook" : mine ? w.shout(mine) : nobody ? w.none : "You're safe"}</h1>
     ${dare?.state === "doing" ? h`<p class="dare">${dare.text}</p><button class="big" data-act="dared" data-done="1">Did it</button><button class="line" data-act="dared">No chance, I'll ${w.owe(mine)}</button>`
@@ -318,6 +329,14 @@ function why(v) {
   if (r.game === "likely") {
     const rows = v.players.map((p) => [p, voters(p.id)]).filter(([, x]) => x.length).sort((a, b) => b[1].length - a[1].length);
     return h`${question(r)}<dl class="tally">${rows.map(([p, x]) => h`<div><dt>${name(v, p.id)}</dt><dd>${count(x.length, "vote")} from ${lcList(v, x)}</dd></div>`)}</dl>`;
+  }
+  if (r.game === "liar") {
+    if (r.void) return h`<p class="say">Somebody left, so this one doesn't count.</p>`;
+    const caught = voters(r.liar), wrong = Object.keys(g).filter((id) => who(v, id) && id !== r.liar && g[id] !== r.liar);
+    return h`<dl class="tally"><div><dt>${r.liar === v.you ? "You had" : `${name(v, r.liar)} had`}</dt><dd>${r.odd}</dd></div>
+      <div><dt>Everyone else had</dt><dd>${r.civil}</dd></div>
+      <div><dt>Caught by</dt><dd>${names(v, caught) || "Nobody. A perfect lie"}</dd></div>
+      ${wrong.length > 0 && h`<div><dt>Got it wrong</dt><dd>${names(v, wrong)}</dd></div>`}</dl>`;
   }
   if (r.game === "fib") return h`${question(r)}<p class="say">${r.story}.</p>
     <dl class="tally"><div><dt>Got it</dt><dd>${names(v, voters(r.lie ? 1 : 0)) || "Nobody"}</dd></div><div><dt>Fooled</dt><dd>${names(v, voters(r.lie ? 0 : 1)) || "Nobody"}</dd></div></dl>`;

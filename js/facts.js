@@ -1,507 +1,508 @@
 // Spot the lie. One per line: T for true or L for lie | the claim | what to say
-// once everyone has guessed. Keep the two about even, or people will just guess.
+// once everyone has guessed. The true ones should sound made up, and the lies
+// should sound just about possible. Keep the two even, or people will just guess.
 
 const LINES = String.raw`
-T | Elephants can't jump | An adult can't get all four feet off the ground at once
 T | A group of flamingos is called a flamboyance | And they earn it
-T | Sea otters sometimes hold hands while they sleep | It stops them drifting apart
-T | Octopuses have three hearts | Two for the gills, one for everything else
-T | Some penguins steal stones from their neighbours' nests | Adélie penguins are shameless about it
-T | Cows have best friends and get stressed when they're split up | Their heart rates drop when they're back together
+T | Sea otters sometimes hold hands while they sleep so they don't drift apart | The whole ocean is their double bed
+T | Some penguins are known criminals who steal stones from their neighbours | Adélie penguins. No shame, no arrests
+T | Cows have best friends and get stressed when they're split up | Somewhere a cow is missing Brenda
 T | Goats can pick up accents from the goats around them | Kids raised together start to sound alike
-T | A turkey's head changes colour with its mood | Red, white or blue. You can tell when it's furious
-T | Butterflies taste things with their feet | They stand on dinner to see if it's any good
-T | A koala's fingerprints look almost exactly like a human's | Close enough to be confusing under a microscope
-T | A garden snail has thousands of teeth | They're tiny, and all on its tongue
-T | Crows can remember your face and hold a grudge | They teach other crows to dislike you too
-T | Dolphins call each other by name | Each one has its own signature whistle
-T | Reindeer's eyes change colour with the seasons | Gold in summer, blue in winter
-T | The national animal of Scotland is the unicorn | It has been a Scottish royal symbol for centuries
-T | Some lizards squirt blood out of their eyes | Horned lizards do it to put off predators
-T | Cats can't taste sweetness | They don't have a working gene for it
-T | If you shaved a tiger, it would still have stripes | The pattern is on the skin too. Please don't check
-T | Underneath all that fur, a polar bear's skin is black | The fur isn't really white either
-T | Most of an octopus's brain cells are in its arms | Each arm can more or less think for itself
-T | A giraffe has the same number of neck bones as you | Seven each. Theirs are just enormous
-T | Flamingos are born grey | The pink comes from their food
-T | A woodpecker's tongue wraps around the back of its skull | It's too long to store anywhere else
-T | Scientists once taught pigeons to tell a Monet from a Picasso | It won an Ig Nobel Prize
-T | A small town in Minnesota elected a dog as its mayor | Duke, in Cormorant. He was re-elected, too
-T | A cat was honorary mayor of a town in Alaska for years | Stubbs of Talkeetna drank catnip water from a wine glass
-T | Norway has knighted a penguin | Sir Nils Olav lives at Edinburgh Zoo
-T | Vampire bats share blood with friends who missed dinner | And they remember who didn't share back
-T | Rats giggle when you tickle them | It's too high-pitched for us to hear
-T | Hippos ooze a red liquid that looks like blood | It works as sunscreen
-T | One type of jellyfish can turn itself young again | It goes back to being a polyp and starts over
-T | Some frogs freeze in winter, then thaw out and hop away | Wood frogs do it. Their hearts stop and restart
-T | Squirrels plant trees by forgetting where they buried their nuts | Terrible memory, excellent gardeners
-T | Hummingbirds can fly backwards | They can hover upside down for a moment, too
-T | The platypus is venomous | Males have a venomous spur on each back leg
-T | The platypus doesn't have a stomach | Its food goes straight from throat to gut
-T | Bees can learn to recognise a human face | Scientists trained them with photos and sugar water
-T | An owl can't move its eyes | They're shaped like tubes, so it has to turn its whole head
-T | An elephant is pregnant for nearly two years | About 22 months
-T | Cheetahs can't roar | They chirp and meow instead
+T | You can tell when a turkey is furious because its head changes colour | Red, white or blue. A mood ring with legs
+T | Butterflies taste their food by standing on it | Imagine doing that at a buffet
+T | A koala's fingerprints look so human they could confuse a detective | The perfect crime, if they ever woke up
+T | If you're rude to a crow, it will remember your face and tell its friends | You can be hated by birds you've never met
+T | The national animal of Scotland is the unicorn | Very confident of them
+T | There's a lizard that squirts blood out of its eyes when it's annoyed | The horned lizard. Never argue with one
+T | If you shaved a tiger, it would still have stripes | The pattern is on the skin too. Nobody has asked the tiger
+T | A woodpecker's tongue wraps around the back of its skull | Nature's worst storage solution
+T | Scientists once taught pigeons to tell a Monet from a Picasso | They've had opinions ever since
+T | A town in Minnesota elected a dog as its mayor, and then re-elected him | Duke, of Cormorant. Four legs, no scandals
+T | A town in Alaska had a cat as its honorary mayor for years | Stubbs. He drank catnip water from a wine glass
+T | Norway has given a knighthood to a penguin | Sir Nils Olav, of Edinburgh Zoo
+T | Vampire bats share dinner with hungry friends, and remember who didn't share back | They'd be terrible at splitting a bill
+T | Rats giggle when you tickle them | It's too high-pitched for us to hear. Someone had to check
+T | Hippos make their own sunscreen | It oozes out of their skin, and it's red
+T | There's a jellyfish that can give up on being an adult and turn back into a baby | We've all thought about it
+T | Some frogs freeze solid in winter, then thaw out and hop off like nothing happened | Wood frogs. Basically leftovers
+T | Cheetahs can't roar, so they meow | Fastest cat on land. Sounds like a kitten
 T | An ostrich's eye is bigger than its brain | It shows
-T | Ravens can learn to copy human speech | Tame ones can be better at it than some parrots
-T | The word "robot" comes from a Czech word for forced labour | It was made famous by a play in 1920
-T | Some birds stay in the air for ten months without landing | Common swifts eat and sleep up there
-T | A cockroach can live for a week or more without its head | It breathes through its body. Thirst gets it in the end
-T | There are sharks alive today that may be older than the United States | Greenland sharks can live for well over 250 years
-T | A crocodile can't stick its tongue out | It's held down by a membrane
-T | A well-shuffled pack of cards is almost certainly in an order nobody has ever seen before | There are more possible orders than atoms on Earth
-T | Ants don't have lungs | They breathe through holes in their sides
-T | A newborn kangaroo is about the size of a jelly bean | The rest of the growing happens in the pouch
+T | A crocodile can't stick its tongue out at you | It's held down. It has other ways to be rude
+T | A newborn kangaroo is about the size of a jelly bean | And its mum still says it was a big baby
 T | Dogs can catch a yawn from a person | It works better with someone they know
-T | Mountain chicken, a Caribbean delicacy, is actually a frog | It's one of the biggest frogs in the world
-T | A single bat can eat hundreds of insects in an hour | A friend to anyone who hates mosquitoes
-T | A blue whale's heart can slow to about two beats a minute | It happens on deep dives
-T | Male seahorses are the ones who give birth | Sometimes to more than a thousand babies
-T | Bananas are berries, but strawberries aren't | Botanists ruin everything
-T | Ketchup was once sold as medicine | In 1830s America, for indigestion
-T | For centuries most farmed carrots were purple or yellow | Orange took over later, with help from the Dutch
-T | A big dose of nutmeg can make you hallucinate | It also makes you very ill, so leave it in the rack
-T | Hawaiian pizza was invented in Canada | By a Greek man, in Ontario, in 1962
-T | A cashew grows hanging off the bottom of a fruit | It looks like a pepper with a handle
-T | It can take about two years to grow one pineapple | And people put it on pizza
-T | Apples float because about a quarter of them is air | Which is why bobbing for them works
-T | Worcestershire sauce is made with fermented fish | Anchovies, aged for months
-T | A common red food colouring is made from crushed insects | Look for cochineal or carmine on the label
-T | White chocolate contains no cocoa solids | Just the butter. Chocolate snobs have been saying so for years
-T | Cheese has been named the most stolen food in the world | About 4% of it goes missing from shops, one study found
-T | German chocolate cake comes from America | It's named after a man called Samuel German
-T | Vanilla comes from an orchid | Most of the crop is pollinated by hand
-T | The Caesar salad was invented in Mexico | In Tijuana, by an Italian restaurateur called Caesar Cardini
-T | Fanta was invented in Nazi Germany | Wartime Germany couldn't get the syrup to make Coke
-T | 7UP used to contain a mood-altering drug | It had lithium in it until 1948
-T | Tonic water glows under ultraviolet light | That's the quinine
-T | The pressure in a champagne bottle is higher than in a car tyre | Roughly three times higher. Aim away from faces
-T | The man who designed the Pringles tube was buried in one | Some of his ashes were. His family stopped at a shop on the way
-T | Dr Pepper is older than Coca-Cola | By a year: 1885 and 1886
-T | The United States once banned sliced bread | For a couple of months in 1943, to help the war effort. People were furious
-T | There's a Sardinian cheese that is served full of live maggots | Casu marzu. They can jump, too
-T | The Leaning Tower of Pisa took about 200 years to build | It started leaning while they were still building it
-T | In Japan, KFC is a traditional Christmas dinner | It started with an ad campaign in the 1970s
-T | Broccoli, cabbage, kale and Brussels sprouts are the same species | One plant, many disguises
-T | Most of the wasabi you've eaten was probably horseradish | Real wasabi is expensive and loses its flavour fast
-T | Some American states once made shops sell margarine dyed pink | The dairy industry wanted it to look disgusting
-T | The Aztecs used chocolate as money | Cocoa beans could buy you a turkey
-T | An astronaut once smuggled a corned beef sandwich into space | John Young, 1965. The crumbs floated everywhere
-T | Rich Georgians used to rent a pineapple for parties | They were too expensive to actually eat
-T | A scientist has turned peanut butter into diamond | You need a frightening amount of pressure
-T | A lemon usually floats in water while a lime usually sinks | Limes are a bit denser
-T | Potatoes have been grown in space | They were the first vegetable to manage it, in 1995
-T | Oxford University is older than the Aztec Empire | By a couple of hundred years
-T | Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid | By about 500 years
-T | The shortest war in history lasted less than an hour | Britain against Zanzibar, 1896
-T | Australia sent soldiers to fight emus, and the emus won | 1932. They had machine guns. The soldiers, that is
-T | The Eiffel Tower was only meant to stand for 20 years | It was saved because it made a good radio mast
-T | Nintendo was founded in the 1880s | It made playing cards
-T | France was still using the guillotine when Star Wars came out | The last one was in September 1977
-T | Woolly mammoths were still alive when the Great Pyramid was built | A small group held out on an Arctic island
-T | The fax machine was invented before the telephone | By more than 30 years
-T | Tug of war used to be an Olympic sport | From 1900 to 1920. Bring it back
-T | You used to be able to win an Olympic medal for painting | There were medals for poetry and music as well
-T | A runner "won" the 1904 Olympic marathon after riding part of it in a car | He was caught almost straight away
-T | In 1518, hundreds of people in Strasbourg danced for days and couldn't stop | Nobody knows for certain why
-T | London once had a deadly flood of beer | A giant vat burst in 1814
-T | A wave of treacle once killed 21 people in Boston | 1919. It moved at about 35 miles an hour
-T | The Great Fire of London has fewer than ten recorded deaths | The real number was probably higher
-T | A con man once sold the Eiffel Tower for scrap | Victor Lustig. It went so well that he tried it again
-T | The first game of basketball used peach baskets | Someone had to fetch the ball out every time
-T | Amazon was originally called Cadabra | It was changed after a lawyer heard it as "cadaver"
-T | Tutankhamun was buried with a dagger made from a meteorite | Iron from space, 3,300 years ago
-T | A dead pope was once dug up and put on trial | He was propped on a throne in 897. He lost
-T | Animals used to be put on trial for murder | A pig was hanged in France in 1386
-T | Abraham Lincoln is in the Wrestling Hall of Fame | He's said to have lost only one match in about 300
-T | Albert Einstein was offered the job of president of Israel | He politely said no
-T | Theodore Roosevelt gave a long speech just after being shot in the chest | His folded notes had slowed the bullet
-T | A US president's parrot was thrown out of his funeral for swearing | Andrew Jackson's, the story goes. A guest wrote it down
-T | Winston Churchill got a doctor's note so he could drink during Prohibition | It recommended alcohol "especially at meal times"
-T | Britain used to tax people by how many windows they had | So people bricked them up. You can still see some
-T | Russia once had a tax on beards | Peter the Great. You got a token to prove you'd paid
-T | Nokia started out making paper | In 1865. It went on to make rubber boots
-T | Bubble wrap was invented as wallpaper | It was not a hit
-T | Play-Doh started out as a cleaning product | It got soot off wallpaper
-T | The first person to go over Niagara Falls in a barrel and live was a 63-year-old teacher | Annie Edson Taylor, in 1901. She didn't recommend it
-T | The treadmill was invented as a punishment for prisoners | It still is, for some of us
-T | The owner of the Segway company died after riding one off a cliff | Jimi Heselden, in 2010
-T | The first computer mouse was made of wood | It had one button and two wheels
+T | Mountain chicken, a Caribbean speciality, is actually a frog | Somebody in marketing deserves a raise
+T | Squirrels plant whole trees by forgetting where they buried their nuts | Terrible memory, excellent gardeners
+T | Posh Georgians used to rent a pineapple to show off at parties | They were too expensive to eat. You just stood near it
+T | Cheese has been named the most stolen food in the world | Somewhere there's a man with a very suspicious coat
+T | The man who designed the Pringles tube was buried in one | Some of his ashes were. The family stopped at a shop on the way
+T | The United States once banned sliced bread | In 1943. It lasted a few weeks, because people were furious
+T | There's a Sardinian cheese served full of live maggots, and they can jump | Casu marzu. People eat it with a hand over the top
+T | In Japan, KFC is a traditional Christmas dinner | Families order weeks ahead. It started as an advert
+T | An astronaut once smuggled a sandwich into space | John Young, 1965. Corned beef. There was an official fuss
+T | The shortest war in history was over in less than an hour | Britain against Zanzibar, 1896. Some films are longer
+T | Australia once sent soldiers with machine guns to fight emus, and the emus won | 1932. The emus made no comment
+T | A con man once sold the Eiffel Tower for scrap | Victor Lustig. It went so well he tried it again
+T | Nintendo is old enough to have been around at the same time as Jack the Ripper | It started in 1889, making playing cards
+T | You used to be able to win an Olympic medal for painting | Poetry and music, too. No running at all
+T | A man crossed the finish line first in the 1904 Olympic marathon after getting a lift in a car | He was caught. He said it was a joke
+T | In 1518, hundreds of people in Strasbourg started dancing and couldn't stop | Officials hired a band to help. It did not help
+T | A dead pope was once dug up, dressed up and put on trial | In 897. He didn't say much. He lost
+T | A pig was once put on trial for murder in France | 1386. It was found guilty. It had a poor lawyer
+T | Abraham Lincoln is in the Wrestling Hall of Fame | He's said to have lost once in about 300 matches
+T | Albert Einstein was offered the job of president of Israel | He said no. He didn't even own a comb
+T | A US president's parrot was thrown out of his funeral for swearing | Andrew Jackson's, the story goes. Guess who taught it
+T | Winston Churchill got a doctor's note saying he needed alcohol | On a trip to America during Prohibition. "Especially at meal times"
+T | Russia once had a tax on beards | You got a token to prove your face was paid for
+T | Britain used to tax windows, so people just bricked them up | You can still see them. The houses look asleep
+T | Bubble wrap was invented as wallpaper | Imagine getting anything done in that room
+T | Play-Doh started out as a wallpaper cleaner | Then a teacher gave it to children, and carpets were never the same
+T | The treadmill was invented as a punishment for prisoners | Now people pay monthly for it
 T | The first webcam was set up to watch a coffee pot | Cambridge scientists were sick of walking to an empty one
-T | The first item sold with a barcode was a packet of chewing gum | Wrigley's, in Ohio, 1974
-T | The CIA tried to turn a cat into a spy | It cost millions. The project was called Acoustic Kitty
-T | The US military once studied setting off a nuclear bomb on the Moon | As a show of strength, in the 1950s
-T | A bear served in the Polish army in the Second World War | Wojtek carried ammunition and liked beer
-T | France started building a fake Paris to fool German bombers | In the First World War
-T | A Dutch warship escaped by disguising itself as an island | It covered itself in trees and only moved at night
-T | Germany finished paying for the First World War in 2010 | 92 years after it ended
-T | Canada and Denmark fought over an island by leaving each other bottles of booze | Whisky one way, schnapps the other. They settled it in 2022
-T | Sweden switched which side of the road it drives on in a single day | 3 September 1967. There's a very funny photo
-T | Switzerland once invaded Liechtenstein by accident | About 170 soldiers took a wrong turn in 2007
-T | Ancient Egyptians shaved off their eyebrows when their cat died | According to Herodotus, who liked a story
-T | You're slightly taller in the morning than at night | Your spine squashes during the day
-T | Babies are born with more bones than adults | Around 300. Some join up as you grow
-T | You can't hum while holding your nose shut | Go on, everyone's trying it now
-T | Human beings glow in the dark, very faintly | About a thousand times too dim to see
-T | Your fingernails grow faster than your toenails | About twice as fast
-T | Astronauts get taller in space | By up to about 5 cm. It doesn't last
-T | There's no blue pigment in blue eyes | It's a trick of the light, like the sky
-T | Your two lungs are different sizes | The left one makes room for your heart
-T | Some people sneeze when they look at the sun | About one in four. It runs in families
-T | Humans are the only animals with chins | Scientists still argue about what they're for
-T | You can live without a stomach | Surgeons can join the pipes up around it
-T | A head injury can leave someone speaking with a foreign accent | It's rare, but it's real
-T | Goosebumps are left over from when we had more fur | They would have made us look bigger
-T | Weight for weight, your thigh bone is stronger than concrete | Nice legs
-T | The front of your eye has no blood supply | The cornea gets its oxygen from the air
-T | A day on Venus lasts longer than its year | It spins that slowly
-T | Saturn is light enough to float in water | If you could find a big enough bath
-T | Astronauts say space smells a bit like burnt steak | They notice it on their suits after a spacewalk
-T | On Mars, the sunset is blue | The sky there is pinkish in the day
-T | Someone has played golf on the Moon | Alan Shepard, 1971. He shanked the first one
-T | Scientists think it rains diamonds inside Neptune | Nobody has volunteered to check
-T | There's a cloud in space with enough alcohol for trillions of pints | It's about 26,000 light years away
-T | There are more trees on Earth than stars in our galaxy | About three trillion trees
-T | A bolt of lightning is hotter than the surface of the Sun | About five times hotter
-T | A fluffy white cloud can weigh as much as a jumbo jet | Often more. Around 500 tonnes
-T | Water can boil and freeze at the same time | At exactly the right temperature and pressure
-T | Helium was spotted on the Sun before it was found on Earth | Hence the name, from helios
-T | The Moon is slowly moving away from us | About 4 cm a year. Don't take it personally
-T | Buzz Aldrin's mother's maiden name was Moon | It was meant to be
-T | The Apollo 11 astronauts had to fill in a customs form when they got back | They declared moon rock and moon dust
-T | One person's ashes are on the Moon | Eugene Shoemaker, who studied craters
-T | There's one letter that doesn't appear on the periodic table | It's J
-T | Bananas are very slightly radioactive | It's the potassium
-T | You can make plasma by microwaving a grape | It also ruins your microwave
-T | Your kitchen sponge probably has more bacteria than your toilet seat | Sleep well
-T | A kilo of feathers and a kilo of gold weigh the same, but an ounce of gold is heavier than an ounce of feathers | Gold is weighed in troy ounces, which are bigger
-T | The cash machines at the Vatican have a Latin option | Some of them do. Carpe cash
-T | There's a town in Norway called Hell, and it freezes over | Most winters
-T | One of the Titanic's four funnels was mostly for show | Only three were connected to the furnaces
-T | France's longest land border is with Brazil | French Guiana is part of France
-T | Reno, Nevada is further west than Los Angeles | California leans
-T | The biggest desert in the world is Antarctica | It hardly ever snows or rains there
-T | Saudi Arabia doesn't have a single permanent river | It gets a lot of its water from the sea
-T | Nepal's flag is the only national flag that isn't a rectangle or a square | It's two triangles stacked up
-T | All of China is in one time zone | Sunrise can be as late as 10am in the west
-T | Australia is wider than the Moon | By about 500 km
-T | Monaco is smaller than New York's Central Park | The whole country
-T | Finland hosts a world championship for carrying your wife | The prize is her weight in beer
-T | There's a place in Venezuela that has lightning storms around 140 nights a year | Some counts go a lot higher
-T | There's a waterfall in Antarctica that runs blood red | It's rusty, salty water
-T | A crater in Turkmenistan burned non-stop for more than 50 years | Locals call it the Door to Hell
-T | It's against the law in Switzerland to keep just one guinea pig | They get lonely
-T | Mexico City is sinking | In places by tens of centimetres a year
-T | Measured from its base on the sea floor, Hawaii has a mountain taller than Everest | Mauna Kea. Most of it is underwater
-T | Alaska is both the furthest west and the furthest east of the US states | Its islands cross the 180th meridian
-T | Super Mario was originally called Jumpman | He was renamed after a landlord
-T | Barbie has a surname | She's Barbara Millicent Roberts
-T | Cookie Monster has a real name, and it's Sid | He said so in a song
-T | Shaggy from Scooby-Doo is really called Norville | Norville Rogers. Zoinks
-T | Monopoly was based on a game about how awful landlords are | Lizzie Magie designed it as a warning
-T | Pixar once accidentally deleted most of Toy Story 2 | A new mum's home copy saved it
-T | M&M's turned down the chance to be in E.T. | So the sweets were Reese's Pieces, and sales shot up
-T | The footprints on the Moon could last for millions of years | There's no wind or rain to wipe them away
-T | The green code in The Matrix is made of sushi recipes | The designer scanned his wife's cookbooks
-T | Dolly Parton says she entered a Dolly Parton lookalike contest and lost | To a man
-T | The first video game played in space was Tetris | A cosmonaut took his Game Boy up in 1993
-T | American soldiers in Vietnam used Slinkys as radio aerials | Thrown over a branch
-T | Sean Connery wore a hairpiece in every one of his Bond films | He started losing his hair young
-T | The mask in Halloween is a Captain Kirk mask | They painted William Shatner white and widened the eyes
-T | Darth Vader never says "Luke, I am your father" | It's "No, I am your father"
-T | King Charles has a car that runs on wine and cheese leftovers | An Aston Martin, on bioethanol from surplus wine and whey
-T | Queen Elizabeth II trained as a mechanic | In the Second World War
-T | Green Eggs and Ham uses only 50 different words | Dr Seuss wrote it to win a bet
-T | Agatha Christie was a keen surfer | She was one of the first Britons to do it standing up
-T | Nicolas Cage bought a dinosaur skull and had to give it back | It turned out to be stolen from Mongolia
-T | Nicolas Cage already owns his own tomb, and it's a pyramid | In New Orleans. Three metres tall
-T | Rod Stewart spent over 20 years building a model railway | He took hotel rooms for it on tour
-T | The guitarist from Queen has a PhD in astrophysics | Brian May. His thesis was on space dust
-T | Mike Tyson keeps pigeons | His first fight was over one
-T | As a teenager, Christopher Walken worked with a circus lion | She was called Sheba. "More like a dog," he said
-T | Steve Buscemi used to be a firefighter | In New York, before the acting took off
-T | Pope Francis once worked as a nightclub bouncer | In Buenos Aires, as a student
-T | Whoopi Goldberg used to do make-up for dead people | She worked in a funeral parlour
-T | The dot on top of an i has a name | It's called a tittle
-T | The first known use of the word "nerd" in print is in a Dr Seuss book | If I Ran the Zoo, 1950
-T | You can type the word "typewriter" using only the top row of the keyboard | You're checking now
-T | "Goodbye" started out as "God be with you" | It got squashed over the years
-T | The word "muscle" comes from the Latin for "little mouse" | Somebody thought a flexing bicep looked like one
-T | Bluetooth is named after a Viking king | Harald Bluetooth. The logo is his initials in runes
-T | There's one letter that isn't in the name of any US state | It's Q
+T | The CIA spent millions trying to turn a cat into a spy | Acoustic Kitty. It turns out cats don't take orders
+T | The US military once looked into setting off a nuclear bomb on the Moon | To show off. Thankfully somebody said no
+T | A bear served in the Polish army and was given a rank | Corporal Wojtek carried ammunition and saluted
+T | France started building a fake Paris to confuse German bombers | In the First World War. Fake stations and everything
+T | A Dutch warship escaped by dressing up as an island | It covered itself in trees and only moved at night
+T | Canada and Denmark fought over an island by leaving each other bottles of booze | The politest war ever. It ended in 2022
+T | Sweden switched which side of the road it drives on in a single morning | 1967. The photos are exactly what you'd expect
+T | Switzerland once invaded Liechtenstein by accident | 170 soldiers took a wrong turn in 2007. Nobody noticed
+T | Ancient Egyptians shaved off their eyebrows when their cat died | So Herodotus said. Awkward at work
+T | You can't hum while holding your nose shut | Look at you all trying it
+T | Human beings glow in the dark, just very badly | About a thousand times too dim to see. Still counts
+T | Astronauts say that space smells of burnt steak | You'd think they'd have mentioned it on the poster
+T | Someone has played golf on the Moon | Alan Shepard, 1971. His first shot was awful
+T | There's a cloud in space with enough alcohol for trillions of pints | It's 26,000 light years away. Worth the walk
+T | The astronauts who landed on the Moon had to fill in a customs form on the way home | Cargo: moon rock and moon dust. Nothing to declare but that
+T | Bananas are radioactive | Only slightly. Please don't fight crime
+T | There's a town in Norway called Hell, and it freezes over | Most winters. Update your excuses
+T | Finland hosts the world championship for carrying your wife | First prize is her weight in beer
+T | It's against the law in Switzerland to own just one guinea pig | They get lonely. They must be bought in twos
+T | Super Mario was originally called Jumpman | He was renamed after a landlord who came round for the rent
+T | Cookie Monster's real name is Sid | He sang about it. It changes nothing
+T | Shaggy from Scooby-Doo is really called Norville | Norville Rogers. You'd go by Shaggy as well
+T | Monopoly was invented to show people how awful landlords are | Everyone immediately enjoyed being the landlord
+T | Pixar once deleted most of Toy Story 2 by accident | A new mum had a copy at home. Back up your films
+T | Dolly Parton says she entered a Dolly Parton lookalike contest and lost | To a man. She said she just laughed
+T | The scary mask in Halloween is just Captain Kirk painted white | It cost less than two dollars
+T | King Charles owns a car that runs on wine and cheese leftovers | An Aston Martin. It's basically a party
+T | Nicolas Cage bought a dinosaur skull and had to give it back | It had been stolen from Mongolia. We've all been there
+T | Rod Stewart spent over 20 years building a model railway | He booked an extra hotel room for it on tour
+T | The guitarist from Queen has a PhD in astrophysics | Brian May. He handed it in over 30 years late
+T | A zoo in Denmark once put two humans on display next to the monkeys | 1996. A couple in a glass box, being ordinary. The monkeys stared back
+T | As a teenager, Christopher Walken worked in a circus with a lion | She was called Sheba. "More like a dog," he said
+T | Pope Francis once worked as a nightclub bouncer | In Buenos Aires. "Not tonight, my son"
+T | The dot on top of an i has a name, and it's a tittle | You'll use that once and never again
+T | Bluetooth is named after a Viking king with a bad tooth | Harald Bluetooth. The logo is his initials
 T | There's a world championship for snorkelling through a bog | In Wales, naturally
-T | It's illegal to wear a suit of armour in the British Parliament | It has been since 1313
-T | In Britain, it's a crime to handle a salmon in suspicious circumstances | Salmon Act 1986, section 32
-T | Chess boxing is a real sport | Alternate rounds. You can win by checkmate or knockout
-T | By number, LEGO makes more tyres than any other company | Hundreds of millions a year
-T | Google was originally called BackRub | Imagine telling someone to BackRub it
-T | YouTube started out as a dating site | Nobody uploaded a dating video, so they opened it up
-T | A million seconds is about 12 days, but a billion is over 31 years | Billionaires hate this one
-T | With 23 people in a room, there's a better than even chance that two share a birthday | It's just maths, but it feels wrong
-T | McDonald's once invented bubblegum-flavoured broccoli | Children were not fooled
-T | Samsung started out selling groceries and noodles | In 1938
-T | Lamborghini made tractors before it made cars | It still does make tractors
-T | Blockbuster turned down the chance to buy Netflix | For $50 million, in 2000
-T | The makers of Hello Kitty say she isn't a cat | She's a little girl from outside London
-T | The ancient world had vending machines | One in Roman Egypt sold holy water
-T | The Statue of Liberty used to be brown | Copper turns green in the weather
-T | One man was struck by lightning seven times and survived every one | Roy Sullivan, a park ranger
-T | The same woman survived the sinking of both the Titanic and its sister ship | Violet Jessop. She went back to sea afterwards
-T | Wimbledon uses a hawk to scare off pigeons | His name is Rufus
-T | An Olympic gold medal is mostly silver | It only has about 6 grams of gold on it
-T | The World Cup was stolen in England and found by a dog | Pickles, 1966. He got invited to the winners' dinner
-T | A cricket match was once called off after nine days of play because the team would miss their boat | England in South Africa, 1939. It was a draw
-T | The longest tennis match took over 11 hours | Wimbledon 2010. It ran across three days
-L | Goldfish have a three-second memory | They can remember things for months
-L | Bulls charge because they hate the colour red | They can't really see red. It's the waving
-L | Bats are blind | They can all see, and some see very well
-L | Ostriches bury their heads in the sand when they're scared | They run, or lie flat. They do turn eggs in ground nests
-L | Lemmings throw themselves off cliffs | A Disney crew staged it for a film in 1958
-L | The average person swallows eight spiders a year in their sleep | Spiders keep well away from your snoring
-L | Camels store water in their humps | It's fat
-L | If you touch a baby bird, its mother will abandon it | Most birds have a poor sense of smell and don't care
-L | Dogs see in black and white | They see blues and yellows
+T | It's illegal to wear a suit of armour in the British Parliament | Since 1313. Presumably someone started it
+T | In Britain, it's a crime to handle a salmon in suspicious circumstances | Salmon Act 1986. You know what you did
+T | Chess boxing is a real sport: a round of chess, then a round of punching | You can win by checkmate or knockout
+T | Google was originally called BackRub | "I don't know, just BackRub it"
+T | McDonald's once invented bubblegum-flavoured broccoli | The children who tested it were confused and upset
+T | The company behind Hello Kitty says she isn't a cat | She's a little girl from outside London. With whiskers
+T | Ancient temples had vending machines | You put in a coin and got holy water. No refunds
+T | One man was struck by lightning seven times and lived | Roy Sullivan, a park ranger. Nobody would stand near him
+T | The same woman survived the sinking of the Titanic and its sister ship | Violet Jessop. Then she went back to work on ships
+T | Wimbledon has a hawk on staff to scare off the pigeons | Rufus. He even has his own security pass
+T | The World Cup was stolen, and then found under a hedge by a dog | Pickles, 1966. He was invited to the winners' dinner
+T | The first person to survive Niagara Falls in a barrel was a 63-year-old teacher | Annie Edson Taylor, 1901. Her review: don't
+T | Amazon was first called Cadabra, until a lawyer thought they'd said "cadaver" | A very different sort of delivery
+T | The Vatican has cash machines you can use in Latin | Perfect for the busy centurion
+T | There's a world championship for toe wrestling | It began in a Derbyshire pub. They check your feet first
+T | There's a world championship for charming worms out of the ground | In Cheshire. The record is over 500 worms in half an hour
+T | There's a world championship for wrestling in gravy | In Lancashire. It is exactly as slippery as you think
+T | There's a world championship for playing guitar without a guitar | The Air Guitar World Championships, in Finland
+T | Finland has held championships for throwing mobile phones | People cheered up as soon as they let go
+T | The Cotswolds hosts a championship for kicking each other in the shins | You're allowed to stuff your trousers with straw
+T | Every year in Wales, people race against horses, and sometimes the people win | It started as a pub argument. Of course it did
+T | A conker champion was once investigated for having a steel conker | In 2024. He was cleared. The nation breathed out
+T | Extreme ironing is a real hobby, done up mountains and under water | For people who like adventure and a crisp collar
+T | There's a contest for throwing black puddings at a pile of Yorkshire puddings | In Ramsbottom. An old Lancashire and Yorkshire grudge
+T | A woman won a cheese-rolling race while unconscious | 2023. She was knocked out at the bottom and found out in the medical tent
+T | A Spanish town has a tomato fight every year with over 100 tonnes of tomatoes | La Tomatina. Wear old clothes
+T | In a Spanish village, men dressed as the devil jump over rows of babies | For good luck. The babies look unimpressed
+T | A Thai city throws a banquet every year for its monkeys | Lopburi. Two tonnes of food and terrible manners
+T | A Mexican city has a festival where people show off carved radishes | The Night of the Radishes, every December
+T | In Caracas, people go to church at Christmas on roller skates | They close the streets for it
+T | Roads in Iceland have been changed to avoid annoying the elves | Some people really do go and check with them
+T | Icelandic children get 13 Santas, including one called Spoon-Licker and one called Sausage-Swiper | Door-Slammer is also on the team
+T | Norwegian TV showed a seven-hour train journey in full, and about a quarter of the country watched some of it | Next they did a night of knitting
+T | A city in New Zealand had an official wizard on its payroll | Christchurch, for over 20 years
+T | New Zealand's Bird of the Year was once won by a bat | 2021. The birds demanded a recount
+T | The British public voted to name a polar research ship Boaty McBoatface | The government panicked. A little yellow submarine got the name
+T | A Swedish town builds a giant straw goat every Christmas, and it usually gets burned down | Gävle. Security has tried everything
+T | You used to be able to ring up a random Swede for a chat | The country set up a phone number in 2016
+T | There's a museum that only accepts bad art | In Massachusetts. They turn paintings down for being too good
+T | British spies in the war carried pencils with secret maps inside | Do not sharpen
+T | There's a Japanese island with far more cats than people | Aoshima. The cats run it
+T | A Japanese railway station had a cat as its stationmaster | Tama. She had a hat, and thousands came to her funeral
+T | There's a sumo contest in Japan where the winner is the first baby to cry | The wrestlers pull faces at them
+T | A Japanese train company said sorry because a train left 20 seconds early | 2017. Commuters everywhere else wept
+T | In Japan you can rent someone to pretend to be your relative | They'll come to a wedding and everything
+T | Japanese farmers grow square watermelons | They fit nicely in a fridge and taste of nothing
+T | An octopus in a German aquarium kept turning the lights off by squirting them | Otto. The staff slept on the floor to catch him
+T | An octopus escaped from an aquarium by walking across the floor and down a drain | Inky, New Zealand, 2016. He never wrote
+T | An octopus correctly predicted eight World Cup matches in a row | Paul, in 2010. Better than any pundit
+T | A French school signed up 15 sheep as pupils to stop a class from closing | 2019. Attendance was good. Homework was eaten
+T | Police in Nigeria once held a goat on suspicion of armed robbery | 2009. Witnesses said the thief had turned into it
+T | A cat in Boston was called up for jury service | Sal, 2011. The court turned down his first excuse
+T | A court had to decide whether a monkey owned its own selfie | It didn't. The monkey has moved on
+T | Dogs in New Zealand have been taught to drive a car | 2012. They stuck to the track better than most
+T | Scientists taught goldfish to drive a tank on wheels | They steered it across a room. Parking is next
+T | Scientists taught rats to drive tiny cars, and it relaxed them | They'd never met other drivers
+T | In the war, a scientist trained pigeons to steer a missile | It worked surprisingly well. The army couldn't keep a straight face
+T | Scientists have taught bees to play football | For sugar. So, professionals
+T | Scientists stuck a fake tail on a chicken to see if it would walk like a dinosaur | It did. They won a prize. The chicken got nothing
+T | A physicist won a prize for asking whether cats are a liquid | They fill the shape of any box, so there's a case for it
+T | Scientists have hung rhinos upside down from a helicopter to see if they minded | They were fine. It's a good way to move a rhino
+T | Scientists got an alligator to breathe helium to hear what it sounded like | For science. Definitely for science
+T | Painting zebra stripes on a cow keeps the flies off | It works. The other cows have questions
+T | Cows that have names give more milk than cows that don't | A British study found it. Well done, Daisy
+T | Swearing out loud really does make pain hurt less | Tested with buckets of ice water and a lot of bad words
+T | A Nobel-winning physicist spent hours in his kitchen snapping spaghetti | It never breaks into just two bits, and he had to know why
+T | There's an alarm clock that jumps off the table and runs away from you | It's called Clocky, and people have paid for it
+T | A man in Australia was granted a patent for the wheel | In 2001. He called it a "circular transportation facilitation device"
+T | Japanese inventors made a fire alarm that wakes you with the smell of wasabi | It works. Everyone was up in minutes, in tears
+T | Indian police once locked up a pigeon on suspicion of spying | 2015. They took X-rays. It said nothing
+T | Iran once said it had caught 14 squirrels spying at the border | 2007. No squirrel has ever confessed
+T | A tourist in Iceland joined the search party looking for herself | 2012. She'd changed her top, and nobody knew it was her
+T | A woman set off to drive 40 miles and ended up in another country two days later because of her sat nav | Belgium to Croatia, 2013. She said she was distracted
+T | A town called Boring is twinned with a village called Dull | Oregon and Scotland. They later found Bland, in Australia
+T | An American town tried to clear a dead whale off a beach with dynamite | 1970. A lump of it flattened a car. They now bury them
+T | Pepsi was once paid in submarines | By the Soviet Union, in 1989. They were sold for scrap
+T | A student sued Pepsi for a fighter jet he'd seen as a prize in an advert | He'd collected the points. The judge said it was a joke
+T | Britain planned to build an aircraft carrier out of ice and sawdust | They made a model on a lake in Canada. It took ages to melt
+T | The Allies fooled the enemy with inflatable tanks | The men could lift one up. Imagine watching that
+T | Britain and America nearly went to war over a pig | 1859. It ate someone's potatoes. Nobody died but the pig
+T | There was a war over a man's ear | Captain Jenkins said the Spanish cut it off. 1739
+T | France once invaded Mexico partly over a cake shop | The Pastry War, 1838. The baker wanted his money
+T | A Spanish town was at war with Denmark for 172 years because everyone forgot | Huéscar. No shots, no injuries, lots of paperwork
+T | Britain and Iceland fought a series of fights over cod | The Cod Wars. Iceland won
+T | One desk in the US Senate is always kept full of sweets | The candy desk. The only thing both sides agree on
+T | There's an Alaskan town where nearly everyone lives in the same building | Whittier. You really can't avoid the neighbours
+T | A rhinoceros won a seat on a Brazilian city council | Cacareco, 1959, with around 100,000 votes. A protest, but still
+T | A man in a monkey suit was elected mayor of an English town after promising free bananas | Hartlepool, 2002. He won twice more after that
+T | A man with a bucket on his head has stood for election against the British prime minister | Lord Buckethead. More than once
+T | A comedian's joke party won an election and he had to run the city | Reykjavik, 2010. He'd promised a polar bear for the zoo
+T | A judge in New Zealand let a girl change her name from Talula Does the Hula From Hawaii | She'd been telling her friends to call her K
+T | A teenager changed his name to one that starts "Captain Fantastic Faster Than Superman" | It goes on. His gran wasn't speaking to him
+T | Bhutan made postage stamps you could play on a record player | One had the national anthem on it. Mind the needle
+T | Heinz used to sell purple ketchup, and green ketchup before that | Dinner looked like a crime scene on Mars
+T | You could once buy lip balm that tasted of cheesy puffs | 2005. It did not catch on
+T | KFC gave away sunscreen that smelled of fried chicken | Three thousand bottles, gone in hours. Avoid seagulls
+T | Burger King once sold a body spray that smelled of flame-grilled burger | 2008. Dogs found you fascinating
+T | A Frenchman ate an entire aeroplane | Michel Lotito. It took about two years. He couldn't stand bananas
+T | A ten-year-old toasted sandwich sold for $28,000 | People saw a holy face in it. It was cheese
+T | A banana taped to a wall sold for over $6 million, and the buyer ate it | 2024. He said it was much better than other bananas
+T | An Italian artist sold an invisible sculpture for about 15,000 euros | It came with a certificate, so you know it isn't there
+T | A gallery cleaner threw away a work of art because it looked like rubbish | It has happened several times. Everyone's a critic
+T | A famous New York museum hung a painting upside down for 47 days | A Matisse, in 1961. Over 100,000 people didn't mention it
+T | NASA lost a spacecraft because one team used miles and the other used metric | 1999. It cost $125 million. Check your homework
+T | NASA thinks it taped over the original recording of the Moon landing | Everyone's dad has done this
+T | An astronaut chased a colleague round the space station in a gorilla suit | 2016. His twin brother posted it to him
+T | Nearly five million bits of LEGO fell into the sea, and a lot of them were sea-themed | 1997. Tiny octopuses still wash up in Cornwall
+T | Thousands of bath toys fell off a ship and washed up around the world for years | 1992. Ducks, beavers, turtles and frogs. Free at last
+T | For over 30 years, Garfield telephones kept washing up on a French beach | There was a lost container in a cave. It was a Monday
+T | Farmers feed magnets to their cows | They catch any bits of metal. They also ruin fridges
+T | Farmers used to put tiny glasses on their chickens | Red-tinted, to stop them pecking. They looked fantastic
+T | The Faroe Islands strapped cameras to sheep because they were tired of waiting for Street View | It worked. Google came
+T | The American government has kept mountains of cheese in underground caves | In Missouri. This is not a drill. It's cheddar
+T | Thieves in Canada stole millions of dollars' worth of maple syrup | About 3,000 tonnes. The slowest getaway in history
+T | There's an Italian bank that accepts cheese as security for a loan | Huge wheels of Parmesan, kept in a vault
+T | Medieval monks kept drawing knights fighting giant snails, and nobody knows why | The knight is usually losing
+T | Rich Georgians paid men to live in their gardens as decorative hermits | Rules included no washing and no talking. Sounds all right
+T | Fashionable French ladies once wore model ships in their hair | In the 1770s. Mind the chandelier
+T | Before alarm clocks, you could pay someone to wake you by firing peas at your window | Knocker-uppers. Nobody knows who woke them
+T | The Victorians loved taking photos of themselves holding their own heads | An early bit of photo editing. We haven't changed
+T | A famous astronomer had a metal nose and a pet elk that fell down the stairs | Tycho Brahe. The elk had been at the beer
+T | Lord Byron kept a bear at university because the rules said no dogs | He suggested it should sit the exams
+T | Salvador Dalí took an anteater for a walk in Paris | On a lead, out of the metro. There are photos
+T | Salvador Dalí filled a Rolls-Royce with cauliflowers | Half a tonne of them, on the way to a lecture
+T | Salvador Dalí designed the logo on Chupa Chups lollies | It took him less than an hour. In 1969
+T | Charles Dickens left a note complaining that a house guest had stayed for five weeks | It was Hans Christian Andersen. "It seemed to the family ages!"
+T | Beethoven counted out exactly 60 coffee beans for every cup | Not 59. He'd know
+T | A US president walked his pet raccoon around the White House on a lead | Calvin Coolidge. She was called Rebecca
+T | The White House once let the public in to eat a cheese the size of a small car | 1837. It weighed 1,400 pounds, and it was gone in two hours
+T | Once a year, students at an Oxford college walk backwards round a courtyard in the middle of the night | When the clocks change. To repair time, they say
+T | A Cambridge college bans dogs, so the Master's dog was officially a very large cat | A basset hound, at Selwyn. Everyone went along with it
+T | A man in San Francisco declared himself Emperor of the United States, and restaurants took his money | Norton I, from 1859. They were just being nice
+T | A Scottish con man invented a whole country and sold bits of it | Gregor MacGregor, 1820s. People sailed there. It was a jungle
+T | There's a tiny country whose money is based on the price of cookie dough | Molossia, in Nevada. It isn't recognised by anybody
+T | The BBC once told viewers that spaghetti grows on trees, and people rang to ask how to plant it | 1957, April Fool. "Place a sprig in a tin of tomato sauce"
+T | The BBC news once announced "There is no news" and played the piano instead | Good Friday, 1930. Can we have that back?
+T | A chicken lived for 18 months without a head | Mike, in the 1940s. He went on tour
+T | There are goats that go stiff and fall over when they're surprised | Myotonic goats. They're fine. Embarrassed, but fine
+T | A Swedish elk got stuck in a tree after eating too many old apples | 2011. They'd turned to booze. Neighbours called the fire brigade
+T | Scientists taught lonely parrots to video call each other | They made friends. Better manners than most meetings
+T | A parrot kept ordering things from its owner's smart speaker | Rocco. Strawberries, a kettle and a light bulb
+T | A British wildlife park split up five parrots because they kept swearing and laughing at each other | 2020. Visitors were delighted
+T | A sheep hid in a cave for six years to avoid a haircut | Shrek, New Zealand. There was enough wool for 20 suits
+T | The Catholic Church once decided that beavers were fish | So people could eat them in Lent. The beaver wasn't consulted
+T | A court in California ruled that a bee can count as a fish | 2022. It's a legal thing. The bees were pleased
+T | A giant Jaffa Cake was made to prove in court that it was a cake and not a biscuit | 1991. It won. There was tax at stake
+T | An Irish court ruled that Subway's bread isn't bread | 2020. Too much sugar. Legally, you had cake for lunch
+T | Marvel's lawyers argued in court that the X-Men aren't human | To pay less tax on the toys. Somewhere, a villain nodded
+T | The governor of Kentucky has to swear they've never fought in a duel | Since 1850. It's still in the oath, and people still giggle
+T | A man landed a plane in a New York street outside a bar to win a bet, and later did it again | Thomas Fitzpatrick, 1956 and 1958. Someone hadn't believed him
+T | A man tied balloons to a garden chair and flew it up to the height of planes | Larry Walters, 1982. He took sandwiches and an air gun
+T | A football team once scored in its own net on purpose so it could win | Barbados, 1994. Weird rules. The other side then tried it as well
+T | A goalkeeper stood in the fog for 15 minutes after everyone else had gone home | Sam Bartram, 1937. He thought his team was attacking
+T | A Romanian footballer was sold for a pile of sausages, then quit | 2006. The club asked for the sausages back
+T | An Australian won Olympic gold in skating because everyone in front of him fell over | Steven Bradbury, 2002. That was the actual plan
+T | There was a golf course in Australia with sharks in the water hazard | Bull sharks. They'd been washed in by a flood. Leave the ball
+T | The first passengers in a hot-air balloon were a sheep, a duck and a cockerel | 1783. It sounds like a joke, and it was at Versailles
+T | The first speeding ticket was for going 8 miles an hour, and the policeman caught him on a bicycle | Kent, 1896. The limit was two
+T | The man behind the modern Frisbee was turned into Frisbees after he died | Ed Headrick. He wanted to end up on a roof
+L | Goldfish have a three-second memory | They remember for months. They've just nothing to say to you
+L | Lemmings throw themselves off cliffs | A film crew faked it in 1958. The lemmings want an apology
+L | The average person swallows eight spiders a year in their sleep | Spiders keep well away. Have you heard yourself snore?
 L | Penguins fall over backwards watching planes go past | Researchers really checked. They just waddle off
-L | A duck's quack doesn't echo | It does. Acousticians tested a duck called Daisy
-L | Chameleons change colour to match whatever they're standing on | It's mostly mood, temperature and showing off
-L | Sharks never get cancer | They do. The myth sold a lot of shark cartilage pills
-L | Cut an earthworm in half and you get two worms | You get one worse-off worm at best
-L | Porcupines can fire their quills at you | They come out easily, but you have to touch them
-L | A group of owls is called a council | It's a parliament
-L | A group of giraffes is called a skyscraper | It's a tower
-L | Octopus blood is green | It's blue
-L | Wolves howl at the moon | They howl at each other. The moon just happens to be there
-L | The spots on a ladybird tell you how old it is | They tell you what species it is
-L | You can catch warts from a toad | Warts come from a human virus
-L | Bees never sleep | They do, and some hold each other's feet
-L | Every type of bee dies after it stings you | It's mostly honeybees. The rest can go again
-L | Wild piranhas regularly strip whole cows to the bone in under a minute | The legend grew from a show put on for Theodore Roosevelt with starved fish
-L | Hippos are excellent swimmers | They can't swim. They walk along the bottom
-L | Penguins don't have knees | They do. They're hidden under all the feathers
-L | The cheetah is the fastest animal in the world | A diving peregrine falcon does over 200 mph
-L | Dolphins sleep curled up on the seabed | They rest half their brain at a time so they can keep breathing
-L | Under its stripes, a zebra's skin is white | It's black
-L | A newborn panda weighs about as much as a pet cat | More like a stick of butter
-L | A group of crows is called a gossip | It's a murder
-L | An owl can turn its head all the way round | About 270 degrees. Still horrible
-L | The dodo came from Australia | It came from Mauritius
-L | A tortoise can't feel you touching its shell | It can. There are nerves in there
-L | Polar bears sometimes hunt penguins in the wild | They live at opposite ends of the planet
-L | Cows sleep standing up | They doze that way, but lie down for proper sleep
-L | St Bernards used to carry barrels of brandy to people stuck in the snow | A painter made that up in 1820
-L | Jellyfish have a brain about the size of a pea | They don't have a brain at all
-L | Every shark dies if it stops swimming | Plenty of them lie around on the bottom
-L | Fish never drink water | Sea fish drink constantly
-L | Cats only purr when they're happy | They also do it when they're hurt or frightened
-L | Alligators often live for more than 200 years | More like 50
-L | Snakes are completely deaf | They pick up vibrations through their jaws
-L | The moth you see flying about is the one eating your jumpers | It's the larvae. The adults don't even have proper mouths
-L | A koala is a small kind of bear | It's a marsupial, closer to a wombat
-L | An elephant uses its trunk like a straw to drink | It sucks water up, then squirts it into its mouth
-L | Giraffes sleep for about 12 hours a night | They get by on very little, often in naps of minutes
-L | Humans are the only animals that use tools | Crows, chimps, otters and octopuses all do
-L | A rhino's horn is made of bone | It's keratin, like your fingernails
-L | A flying squirrel flaps to stay in the air | It glides
-L | Eating carrots helps you see in the dark | Wartime propaganda, to hide Britain's use of radar
+L | A duck's quack is the only sound that doesn't echo | It does. Scientists tested a duck called Daisy
+L | Camels keep water in their humps | It's fat. They're wearing lunch
+L | You can catch warts from a toad | You can't. Toads have been slandered for centuries
+L | A group of owls is called a committee | It's a parliament. Same thing, really
+L | A group of giraffes is called a skyscraper | It's a tower. Somebody was so close
+L | A group of crows is called a gossip | It's a murder. Which is worse
+L | St Bernards used to carry barrels of brandy to people stuck in the snow | A painter made it up in 1820. The dogs would have drunk it
+L | Penguins don't have knees | They do. They're hidden under the feathers, like a secret
 L | Coca-Cola was originally green | It has always been brown. The bottles were green
-L | The croissant was invented by Marie Antoinette's baker | It came along decades after she'd lost her head
-L | In Denmark, Danish pastries are called Danish bread | They call them Vienna bread
-L | Decaf coffee has no caffeine in it at all | There's always a little left
-L | Sugar makes children hyperactive | Test after test says no. Parties do that
-L | Swallowed chewing gum stays in your stomach for seven years | It comes out in a few days, like everything else
-L | Rhubarb is a fruit | It's a vegetable. We just put it in crumble
-L | Searing a steak seals in the juices | It tastes better, but it doesn't seal anything
-L | When you cook with wine, all the alcohol burns off | Some always stays. Even after hours there's a trace
-L | The darker the beer, the stronger it is | Guinness is weaker than plenty of lagers
-L | A pint of Guinness has twice the calories of a pint of lager | It's about the same, or a bit less
-L | Real tequila comes with a worm in the bottle | That's some mezcals, and it's a moth larva
-L | A strong coffee will sober you up | It makes you a wide-awake drunk
-L | A shot of brandy warms you up when you're freezing | You feel warm because you're losing heat faster
-L | Guinea pigs come from Guinea | They're from South America, and they're not pigs
-L | Champagne was invented by a monk called Dom Pérignon | Fizzy wine was around before him, and he tried to get rid of the bubbles
-L | Sake is a spirit, like vodka | It's brewed, more like beer
-L | "Vodka" is the Russian word for fire | It means something like "little water"
-L | Whisky keeps getting better in the bottle | It stops ageing once it leaves the barrel
-L | Gin gets its flavour from olives | It's juniper berries
-L | The ploughman's lunch dates back to medieval farms | The Cheese Bureau made it famous in the 1950s and 60s
-L | Pad thai is a recipe that goes back a thousand years | The government pushed it in the 1930s and 40s
-L | Ciabatta has been baked in Italy since Roman times | It was invented in 1982
-L | Tiramisu was a favourite of Renaissance dukes | It only turns up in the second half of the 20th century
-L | Banoffee pie comes from the American South | It comes from a pub in East Sussex, 1971
+L | Swallowed chewing gum stays in your stomach for seven years | It's out in a few days, like everybody else
+L | Eating carrots helps you see in the dark | Wartime propaganda, to hide a secret radar. Rabbits still crash
+L | Napoleon was tiny | He was about average. The British cartoonists were very good
+L | Vikings wore helmets with horns | Blame a costume designer. You'd never fit through a door
+L | Marie Antoinette said "Let them eat cake" | She was a child when that quote was first in print
+L | Einstein failed maths at school | He'd mastered calculus by 15. You just failed maths
+L | An apple hit Isaac Newton on the head | He only watched one fall. The bonk came later
+L | Emperor Nero played the fiddle while Rome burned | The fiddle was about 1,000 years away. Maybe he hummed
+L | George Washington had wooden teeth | They were made of ivory, metal and other people's teeth. So, worse
+L | Real pirates said "Arrr" | It comes from an actor in a 1950 film. They probably just said "hello"
+L | Walt Disney had himself frozen | He was cremated. Let it go
+L | Benjamin Franklin campaigned to put a turkey on the American national seal | He made a joke about it to his daughter
+L | NASA spent millions on a pen for space while the Soviets used a pencil | A private firm paid, and both sides bought the pen
+L | Knights had to be lifted onto their horses with a crane | They jumped on. Some could do cartwheels in full armour
+L | The man on the Monopoly box wears a monocle | He doesn't. Go and look. We'll wait
+L | The nursery rhyme says that Humpty Dumpty is an egg | It never mentions it. He could be anyone
+L | Coca-Cola invented Santa's red suit | He'd been in red for decades. It's his colour
+L | Adidas stands for "All Day I Dream About Sport" | It's named after a man called Adi
+L | Häagen-Dazs is Danish for "frozen cream" | It's Danish for nothing. Two New Yorkers made it up
 L | "Nacho" is Spanish for triangle | They're named after a man called Ignacio
-L | The pavlova was invented in Russia | It's from Australia or New Zealand. Don't ask which
-L | Brazil nuts grow underground | They grow in huge pods, 50 metres up
-L | Pineapples grow on trees | They grow on the ground, out of a spiky bush
-L | Black pepper and white pepper come from different plants | Same berry, treated differently
-L | Green tea and black tea come from different plants | Same leaves, processed differently
-L | The little "baby carrots" in bags are a special miniature breed | They're big ugly ones, whittled down
-L | Brown eggs are better for you than white ones | The colour just depends on the hen
-L | Red and green peppers are different vegetables | Green ones just haven't ripened yet
-L | Coral is a plant | It's made by thousands of tiny animals
-L | Marmite is made from beef | It's yeast left over from brewing beer
-L | Haggis is traditionally cooked in a sheep's bladder | It's the stomach. Much better
-L | Buffalo wings used to be made with buffalo | They're from Buffalo, New York
-L | Sweetbread is a kind of cake | It's glands. Read the menu carefully
-L | Bombay duck is a kind of duck | It's a fish
-L | Welsh rarebit is made with rabbit | It's posh cheese on toast
-L | Jerusalem artichokes come from Jerusalem | They're North American, and they're not artichokes
-L | Kiwi fruit originally comes from New Zealand | It's from China. The name was marketing
-L | Macadamia nuts are native to Hawaii | They're Australian
-L | The ancient Romans put tomatoes in almost everything | They never saw one. Tomatoes come from the Americas
-L | Chillies are native to India | They came from the Americas about 500 years ago
-L | Microwaves cook your food from the inside out | They heat the outer couple of centimetres
-L | Napoleon was unusually short | About five foot seven. Average or better for his day
-L | Vikings wore helmets with horns | Blame a 19th-century opera costume designer
-L | Marie Antoinette said "Let them eat cake" | The line was in print when she was a child, about someone else
-L | Einstein failed maths at school | He'd mastered calculus by 15
-L | You can see the Great Wall of China from the Moon | You can't see any building from the Moon
-L | People in the Middle Ages thought the world was flat | Educated Europeans had known it was round since the Greeks
-L | Columbus set foot in what is now the mainland United States | Four trips, and he never did
-L | An apple fell on Isaac Newton's head | He saw one fall. The bonk was added later
-L | Thomas Edison made the first ever electric light | He made one that lasted. Others had been at it for decades
-L | The pyramids were built by slaves | The builders were paid workers, buried with honour nearby
-L | Cleopatra came from an old Egyptian family | Her family was Greek
-L | Gladiators nearly always fought to the death | They were expensive. Most walked away
-L | A vomitorium was a room where Romans threw up between courses | It was a stadium exit
-L | Emperor Nero played the fiddle while Rome burned | The fiddle was about 1,000 years away
-L | The iron maiden was a medieval torture device | It was made up in the 18th century to impress people
-L | Knights in armour had to be lifted onto their horses with a crane | They could jump on by themselves, and some could do cartwheels
-L | Real pirates said "Arrr" | That comes from a 1950 film of Treasure Island
-L | George Washington had wooden teeth | They were ivory, metal and other people's teeth
-L | The Salem witches were burned at the stake | Most were hanged
-L | Walt Disney had his body frozen | He was cremated
-L | Benjamin Franklin campaigned to make the turkey America's national bird | He made a joke about it in a letter to his daughter
-L | The Hundred Years' War lasted a hundred years | It lasted 116
-L | Queen Victoria is Britain's longest-reigning monarch | Elizabeth II beat her by nearly seven years
-L | Henry VIII had three of his wives beheaded | Just the two
-L | Shakespeare always spelled his own name the same way | His surviving signatures spell it several different ways
-L | Van Gogh sold more than a hundred paintings while he was alive | He's only known to have sold a handful
-L | The Mona Lisa is painted on canvas | It's on a plank of poplar
-L | The Mona Lisa is taller than you | It's 77 cm. Everyone's disappointed
-L | Julius Caesar was born by Caesarean | His mother lived for decades afterwards, which she wouldn't have
-L | Julius Caesar was the first Roman emperor | That was Augustus. Caesar was stabbed first
-L | The Great Fire of London started in a candle maker's shop | It was a bakery, on Pudding Lane
-L | The first animal in space was a dog | It was fruit flies, in 1947
-L | The famous photo of a man standing on the Moon shows Neil Armstrong | It's Buzz Aldrin. Armstrong had the camera
-L | NASA spent millions on a space pen while the Soviets just used a pencil | A private company paid for it, and both sides bought it
-L | Velcro was invented by NASA | A Swiss man got the idea from burrs on his dog
-L | The Eiffel Tower was built for the Olympics | It was for the World's Fair of 1889
-L | The Statue of Liberty was built in New York | It was built in Paris and shipped over in 350 pieces
-L | Napoleon's soldiers shot the nose off the Sphinx | It was gone hundreds of years before he turned up
-L | Stonehenge was built by Druids | It was over a thousand years old before there were any
-L | T. rex and Stegosaurus used to fight each other | T. rex lived closer in time to you than to a Stegosaurus
-L | Velociraptors were as tall as a person | They were about the size of a turkey, with feathers
-L | Pterodactyls were dinosaurs | They were flying reptiles. Close cousins
-L | "Ring a Ring o' Roses" is about the plague | Nobody said so until the 20th century
-L | Scottish clan tartans go back to the Middle Ages | Mostly they were sorted out in the 1800s
-L | The tower that holds Big Ben is officially called St Stephen's Tower | It's the Elizabeth Tower
-L | Winners at the ancient Olympics were given gold medals | They got a wreath of olive leaves
-L | Bagpipes were invented in Scotland | The ancient world had them long before
-L | Dr Guillotin was killed by the guillotine | He died of natural causes. He didn't invent it, either
-L | In the book, the monster is called Frankenstein | That's his maker. The monster never gets a name
-L | Sherlock Holmes says "Elementary, my dear Watson" in the books | Never, in 60 stories
-L | Someone says "Play it again, Sam" in Casablanca | It's "Play it, Sam"
-L | The author of Dracula was Romanian | Bram Stoker was Irish and never went to Transylvania
-L | The Olympic torch relay goes back to ancient Greece | It was invented for Berlin in 1936
 L | We only use 10% of our brains | You use all of it. Yes, even him
-L | Your hair and nails keep growing after you die | Your skin shrinks back, so it looks that way
-L | Shaving makes your hair grow back thicker | It grows back blunt, which feels thicker
-L | Cracking your knuckles gives you arthritis | One doctor cracked one hand for 60 years to check. Nothing
-L | You lose most of your body heat through your head | About 10%, the same as its share of you
-L | Different parts of your tongue taste different flavours | Every part does all of them. A mistranslation started it
-L | Your blood is blue until it touches the air | It's always red. Veins just look blue through skin
-L | Reading in dim light ruins your eyesight | It tires your eyes, but they recover
-L | Going outside with wet hair gives you a cold | You need a virus for that
-L | You could drown from cramp if you swim within an hour of eating | There's no good record of that ever happening
-L | Your stomach is right behind your belly button | It's higher up, tucked under your ribs
-L | Your eyeballs are the same size now as when you were born | They grow, mostly in the first couple of years
-L | Your heart stops when you sneeze | It might change rhythm for a moment, but it carries on
-L | Identical twins have identical fingerprints | They're shaped in the womb, so they're different
-L | If you stop exercising, your muscle turns into fat | They're different tissue. One shrinks, the other grows
-L | Your funny bone is a bone | It's a nerve, which is why it's not funny
-L | Starfish are fish | They have no gills, no scales and no brain
-L | An adult has 306 bones | It's 206
-L | The tongue is the strongest muscle in your body | By force for its weight, it's your jaw
-L | Humans evolved from chimpanzees | We share an ancestor. They're cousins, not grandparents
-L | Waking a sleepwalker can kill them | They'll be confused and grumpy. Leaving them near stairs is worse
-L | All your skin put together weighs less than a kilo | More like 4 or 5
-L | Men have one fewer rib than women | Same number. Blame Adam
-L | About one in three people is left-handed | It's about one in ten
-L | The smallest muscle in your body is in your eyelid | It's in your ear
-L | Humans have exactly five senses | There's also balance, temperature, pain and knowing where your limbs are
-L | The Sun is yellow | It's white. Our air makes it look yellow
-L | It's summer when the Earth is closest to the Sun | We're closest in January. It's all about the tilt
-L | One side of the Moon is always dark | It gets as much sun as the side we see
-L | There's no gravity on the International Space Station | There's about 90% of it. They're just falling all the time
-L | Mercury is the hottest planet | Venus is, thanks to its thick air
+L | Your heart stops when you sneeze | It carries on. It has better things to do
+L | Cracking your knuckles gives you arthritis | A doctor cracked one hand for 60 years to check. Nothing
+L | Waking a sleepwalker can kill them | They'll be confused and annoyed. Like any morning
+L | A penny dropped from the Empire State Building could kill someone | It would sting a bit. Still don't
+L | Quicksand will swallow you whole | You float at about waist height, feeling silly
+L | It's illegal to die in the Houses of Parliament | There's no such law. You'd be hard to fine
+L | Welsh rarebit is made with rabbit | It's posh cheese on toast
+L | The Canary Islands are named after canaries | They're named after dogs. The canaries are named after the islands
+L | Starfish have a brain in each arm | They don't have a brain at all. They're doing fine
+L | The @ sign was invented for email | It's hundreds of years old. It was just waiting
+L | If you stop swimming halfway across the English Channel, the French have to give you lunch | It should be law
+L | A village in Norway once elected a snowman as mayor, and he served until April | He'd have had a cool head, though
+L | Swiss mountain rescue dogs are trained to yodel | The dogs asked for more money
+L | A Belgian town holds a yearly race for people carrying a full bath | We'd watch every minute
+L | Finland hosts the world championship for falling off chairs | Finland does have plenty of others
+L | A Scottish village has a championship for throwing haggis over a sleeping bagpiper | Haggis throwing is real. The bagpiper isn't
+L | Olympic judges once gave a diving score to a seagull | It would have been a nine
+L | An Italian referee once gave a red card to a pigeon and it left the pitch | The pigeon would have argued
+L | A Dutch goalkeeper played a whole match with a cat asleep in his hood | The cat would have wanted a contract
+L | A Peruvian football club has a llama registered as its reserve striker | It would spit at the referee
+L | A golfer in Ohio lost a ball in 1968 and got it back inside a birthday cake | A hole in bun
+L | Welsh rugby teams used to be allowed one sheep each | It would have played on the wing
+L | There's an annual race in Austria between a brass band and a tractor | The tuba would hold them back
+L | A Portuguese lighthouse was run for 11 years by a goat named Senhor Bigodes | The name means Mr Whiskers
+L | A zoo in Germany hired a man to insult the gorillas so they wouldn't get big-headed | The gorillas would do him in one look
+L | A zoo in Poland gave its penguins tiny umbrellas after they complained about the rain | Penguins never complain in writing
+L | A parrot in Lisbon worked as a train announcer for a week and nobody noticed | It would have been clearer
+L | Hedgehogs snore in tune with each other | A spiky little choir would be lovely
+L | A lost tortoise in Greece was found after nine years, 200 metres away and still going | It's the pace that's believable
+L | Otters hold a grudge against anyone wearing a hat | That's crows, and it's faces
+L | A walrus in Copenhagen harbour was given its own parking permit | A walrus parks where it likes
+L | Racing snails are given a warm-up lap of lettuce | Snail racing is real. The warm-up is not
+L | A squirrel in Boston was given a library card by mistake and took out a book on nuts | It would never have brought it back
+L | Seagulls can recognise the sound of a crisp packet from two miles away | It only feels true
+L | A hen in Devon lays her eggs only when the football results are read out | You'd feel sorry for her in the summer
+L | Koalas have been known to fake a limp for attention | They can't be bothered
+L | A hamster in Vienna ran the equivalent of a marathon every night and was given a medal | We made up the medal. And the hamster
+L | Henry VIII had a servant whose only job was to laugh at his jokes | It would have been everyone's job, really
+L | A Tudor chef was knighted for inventing the chip | A great injustice
+L | Queen Victoria once got her head stuck in a railing and had it painted over | She was not amused
+L | Genghis Khan was afraid of geese and never fought near a pond | Very sensible of him if he had been
+L | The Romans had a god of lost sandals | They did have a goddess of door hinges. This one's ours
+L | Roman soldiers were paid extra if they could do an impression of their general | Then paid a lot less
+L | Van Gogh painted a portrait of a potato and named it after his landlord | He did paint people eating them
+L | Beethoven once lost a piano in a card game and had to carry it to the winner | That's how you get a bad back
+L | A duke in 1782 had himself carried to a neighbour's house in a wardrobe to win an argument | We hope he won
+L | Two Swiss villages have been arguing about a cow bell since 1604 | It would ring true, though
+L | The Belgian navy was once held up for a week by a very confident swan | Nobody would blame them
+L | The Eiffel Tower was once painted pink by mistake and nobody would own up | It has been reddish-brown and yellow, though
+L | The Leaning Tower of Pisa was leaned on for a bet | It's soft soil. Nobody has owned up, though
+L | The Statue of Liberty has a secret kitchen in her left foot | Imagine carrying the soup up
+L | There's a door in the Louvre that nobody has the key to, so they painted a door on it | It's a great idea
+L | Big Ben once struck 13 because the clock keeper lost count | It has gone wrong before, but nobody's counting by hand
+L | The first ever umbrella was carried by a man who was arrested for hiding from God | Early umbrella users did get laughed at
+L | The inventor of the trampoline was banned from every hotel in Iowa | The trampoline is from Iowa. The ban is ours
+L | The first alarm clock only rang at midday, because its inventor didn't see the point of mornings | The first American one only rang at 4am. Which is worse
+L | The first shopping trolley had a bell and a horn | Bring back the horn
+L | The escalator was invented to stop people from sitting on the stairs | It started out as a fairground ride
+L | The snooze button lasts nine minutes because the inventor's egg took nine minutes | Nobody's quite sure why it's nine. It wasn't an egg
+L | The microwave was meant to be a machine for drying socks | It was radar equipment, and it melted a man's snack
+L | Velcro was invented by a man who was trying to get a cat off a curtain | It was burrs on a dog. You were nearly there
+L | The accordion was banned in Luxembourg for two years for being "too much" | A strong case, though
+L | The world's longest guitar solo was stopped by the fire brigade | They'd have been doing a public service
+L | The national anthem of San Marino includes a part for spoons | It doesn't even have official words
+L | A Swedish pop song reached number one despite being 40 seconds of a man eating toast | We'd have bought it
+L | In Bolivia, it's rude to finish a banana in front of someone who hasn't started one | Think about it next time
+L | It's illegal in France to call a pig Napoleon | People love this one, but nobody has ever found the law
+L | It's against the law in Sweden to own a boring garden gnome | Who would decide?
+L | In Italy, it's a crime to put pineapple on a pizza within sight of a grandmother | It isn't written down. It doesn't need to be
+L | You need a licence to own more than six wigs in Belgium | Hair today, prison tomorrow
+L | New York taxi drivers must know one joke to pass their test | They'll give you their opinion for free
+L | British MPs are officially allowed to bring a pet to work if it can keep a secret | A parrot would be a disaster
+L | A judge in Naples settled a case by asking everyone to make lunch | Fairer than most
+L | A thief in Toulouse was caught because he stopped to finish a crossword at the scene | Seven letters, "in prison"
+L | A burglar in Oslo tidied up, cooked dinner and left a five-star review | We'd leave the door open
+L | Police in Madrid once chased a runaway cheese for 11 miles | It was on a roll
+L | A man in Ohio was arrested for impersonating a hedge | He'd have kept very still in court
+L | A bank robber in Quebec was caught because he'd brought his own chair to wait in the queue | Very polite, though
+L | An American town accidentally ordered 40,000 trombones and now has a trombone for every resident | The noise complaints would be brassy
+L | There's a town in Kansas called Nearly, five miles from a town called There | Kansas, please fix this
+L | A French village changed its name to Pardon so that tourists would keep repeating it | Pardon? Exactly
+L | There's a hotel in Finland where you check in by arm-wrestling the owner | The breakfast would be worth it
+L | There's a museum in Utrecht with only one exhibit, and it's a very good chair | No sitting, obviously
+L | There's a museum of damp in Manchester | You could just go outside
+L | There's a library in Peru where every book is about the same donkey | There's a real library carried by donkeys. In Colombia
+L | A Soviet cosmonaut took a cactus into space because it was a good listener | Hugs would be a problem
+L | There's a crater on the Moon named after a dentist's cat | There are some very odd ones, though
+L | Researchers found that plants grow faster if you gossip to them | People do talk to plants. The gossip result is ours
+L | The first sandwich was considered so rude that it had to be eaten behind a curtain | Depends on the filling
+L | Spaghetti was sold by the mile until 1934 | We'd like to go back to it
+L | Gravy was first invented as a hair product | Dogs would have been thrilled
+L | A group of pandas is called a cuddle | It's an embarrassment. No, really
+L | A group of jellyfish is called a wobble | It's a smack, which is even better
+L | A group of porcupines is called an ouch | It's a prickle. Ouch was right there
+L | A group of ferrets is called a riot | It's a business. Tiny briefcases
+L | Bulls get angry when they see red | They can barely see it. It's the man waving a sheet at them
+L | Ostriches bury their heads in the sand when they're scared | They run, or they kick you. Hiding is for ducks
+L | Bats are blind | They see perfectly well. They just keep late hours
+L | Dogs see everything in black and white | They see blue and yellow. Your red ball is a mystery to them
+L | Chameleons change colour to match whatever they're standing on | It's mostly their mood. Like a very small teenager
+L | A porcupine can fire its quills at you | You have to touch it. So that would be your fault
+L | If you touch a baby bird, its mum will abandon it | Most birds can hardly smell you. Lucky them
+L | The daddy longlegs is the deadliest spider alive, but its fangs are too short to bite you | It's harmless. Great PR team, though
+L | All polar bears are left-handed | They'll slap you with either
+L | Every shark has to keep swimming or it dies | Plenty of them lie about on the seabed all day
+L | Wild rabbits live mostly on carrots | Too sugary for them. Bugs Bunny has a lot to answer for
+L | An owl can turn its head all the way round | Three quarters of the way. Still too much
+L | Flamingos hatch bright pink | They start out grey. The pink comes from their dinner
+L | Snakes dislocate their jaws to swallow big meals | They're just very stretchy, like holiday trousers
+L | Ants never sleep | They take hundreds of tiny naps a day. Living the dream
+L | A polar bear's hair is white | It's see-through, and the skin under it is black
+L | Canada's national animal is the goose | It's the beaver. The goose just acts like it
+L | New Zealand's national animal is the sheep | It's the kiwi. The sheep have the numbers for a revolt, though
+L | Hawaiian pizza was invented in Hawaii | It was invented in Canada, by a Greek man. Blame everybody
+L | Ciabatta is an ancient Roman bread | It was invented in 1982. It's younger than Tom Cruise
+L | Caesar salad is named after Julius Caesar | It's named after a man with a restaurant in Mexico. Et tu, crouton
+L | German chocolate cake comes from Germany | It's American, and named after a man called Sam German
+L | Danish pastries were invented by the Danish | Bakers from Austria. Even the Danes call it Vienna bread
+L | Fortune cookies were invented in China | Most likely Japan, by way of California. Your fortune: disappointment
+L | A strawberry is a berry | It isn't, but a banana is. Nobody is in charge
+L | Peanuts are nuts | They're closer to peas. The clue was right there
+L | Brown eggs are healthier than white ones | Same egg. Different chicken
+L | "Sushi" means "raw fish" | It's all about the rice. The fish is a guest
+L | Microwaves cook food from the inside out | Then why is the middle of your lasagne still frozen?
+L | Sugar makes children hyperactive | Study after study says no. They're just like that
+L | A Twinkie will last for ever | About 45 days. Then it's just a sad cake
+L | Dr Pepper is made from prunes | The makers say no. They've had to say it a lot
+L | Fanta was invented in Italy for people on holiday | Germany, in the war, out of leftovers. Not very fanta
+L | The Mars bar is named after the planet | It's named after Mr Mars. He was right there
+L | Snickers is named after the sound of laughing | It's named after the family's favourite horse
+L | Nike paid a million dollars for its logo | They paid a student 35 dollars. They did give her shares later
+L | Apple's logo has a bite out of it as a tribute to a scientist | The designer just didn't want it to look like a cherry
+L | Barbie is named after her inventor's cat | It was her daughter, Barbara. And Ken is Barbara's brother, so let's move on
+L | The teddy bear is named after an English king | It was President Theodore "Teddy" Roosevelt, who wouldn't shoot a bear
+L | The Frisbee is named after the noise it makes | It's named after a pie company. Students threw the tins
+L | Pac-Man was inspired by the inventor's hungry dog | It was a pizza with a slice missing, he said
+L | Tetris was invented by a bored Japanese schoolboy | It was a Soviet computer engineer. He got addicted, too
+L | The Rubik's Cube was invented to keep the inventor's son quiet | It was for teaching. It then took him about a month to solve it
+L | Darth Vader says "Luke, I am your father" | It's "No, I am your father." Everyone at this table has said it wrong
+L | In the books, Sherlock Holmes says "Elementary, my dear Watson" | Never in those words. Elementary
+L | Frankenstein is the name of the monster | It's the man who made him. The monster didn't even get a name
+L | In Disney's Snow White, the queen says "Mirror, mirror on the wall" | "Magic mirror on the wall." Go on, argue about it
+L | Winnie-the-Pooh was named after the author's aunt | He was named after a real bear at London Zoo
+L | James Bond was named after a real spy | He was named after a man who wrote about birds
+L | Mickey Mouse was nearly called Montague | It was Mortimer. Walt Disney's wife stepped in
+L | You can see the Great Wall of China from the Moon | You can't. It's long, but it's only as wide as a road
+L | The dark side of the Moon is always dark | It gets as much sun as our side. It just doesn't get visitors
+L | There's no gravity on the space station | There's nearly as much as down here. They're falling, very calmly
+L | The closest planet to the Sun is also the hottest | It's Venus. Mercury has no blanket
 L | Lightning never strikes the same place twice | The Empire State Building gets hit about 20 times a year
-L | Saturn is the only planet with rings | Jupiter, Uranus and Neptune have them too
-L | The Sun is on fire | It's nuclear fusion. There's no oxygen for a fire
-L | A penny dropped from the Empire State Building could kill someone | It would sting a bit
-L | Toilets flush the other way round in Australia | It depends on the toilet, not the hemisphere
-L | Old windows are thicker at the bottom because glass slowly flows | They were just made badly
-L | Diamonds are made from squashed coal | Most diamonds are far older than the plants that became coal
-L | Quicksand will swallow you whole | You'd float at about waist height
-L | Cold water comes to the boil faster than hot | It doesn't. Think about it
-L | The top of Everest is the furthest point from the centre of the Earth | It's Chimborazo in Ecuador. The planet bulges
-L | Sound travels faster through air than through water | It's more than four times faster in water
-L | Mars is red because it's so hot | It's red because it's rusty, and it's freezing
-L | Pluto was discovered by an 11-year-old girl | She named it. A 24-year-old found it
-L | The Moon is about half as wide as the Earth | About a quarter
-L | Rubber tyres are what keep you safe in a car in a lightning storm | It's the metal shell
-L | The capital of New Zealand is Auckland | It's Wellington
-L | The capital of Morocco is Casablanca | It's Rabat
-L | The capital of Turkey is Istanbul | It's Ankara
-L | The capital of Switzerland is Zurich | It's Bern
-L | The Canary Islands are named after canaries | They're named after dogs. The birds were named after the islands
-L | Greenland is about the same size as Africa | Africa is 14 times bigger. Maps lie
-L | Most of Iceland is covered in ice | About 10% of it is
-L | Panama hats come from Panama | They come from Ecuador
-L | New York is further north than Rome | Rome is further north, and much warmer in winter
-L | London is further north than Moscow | Moscow is, by about 470 km
-L | The Sahara is mostly sand dunes | Only about a quarter. The rest is rock and gravel
-L | There are about 30 countries in Africa | There are 54
-L | The Las Vegas Strip is in Las Vegas | It's just outside, in a place called Paradise
-L | Russia covers more time zones than any other country | France does, thanks to its islands
-L | Loch Ness is the deepest lake in Britain | Loch Morar is. It has its own monster, too
-L | Wales is represented on the Union Jack | It isn't. It could have had a dragon
-L | Japan is made up of about 70 islands | At the last count, more than 14,000
-L | The pyramids at Giza are miles from the nearest city | There's a Pizza Hut across the road
-L | You can take a dog to Antarctica if you have a permit | They've been banned since 1994
-L | The man on the Monopoly box wears a monocle | He doesn't. You may be thinking of Mr Peanut
-L | Pikachu's tail has a black tip | It's yellow. Your memory made it up
-L | The nursery rhyme says that Humpty Dumpty is an egg | It never mentions it
-L | Mickey Mouse was Walt Disney's first cartoon star | Oswald the Lucky Rabbit came first
-L | Coca-Cola invented Santa's red suit | He'd been wearing red for decades before the adverts
-L | All seven of Snow White's dwarfs have beards | Dopey doesn't
-L | All four Beatles could read music | None of them could
-L | Freddie Mercury was born in London | He was born in Zanzibar
-L | Elvis wrote most of his own hits | He wrote next to nothing
-L | Ringo Starr was the Beatles' original drummer | Pete Best was sacked just before they got famous
-L | Harry Potter was snapped up by the first publisher that saw it | About a dozen turned it down
-L | Yoda was played by the man behind Kermit the Frog | It was the man behind Miss Piggy
-L | You see the shark in the first scene of Jaws | You wait over an hour. The model kept breaking
-L | The first video ever put on YouTube was of a cat | It was a man looking at elephants
-L | Mario was a plumber in his very first game | He was a carpenter
-L | LEGO gets its name from the Latin for "I build" | It's Danish, short for "play well"
-L | Adidas stands for "All Day I Dream About Sport" | It's named after its founder, Adi Dassler
-L | The bite in the Apple logo is a tribute to Alan Turing | The designer says it's so it doesn't look like a cherry
-L | Häagen-Dazs is Danish for "frozen cream" | It's nonsense, made up in New York
-L | Starbucks is named after the man who founded it | It's named after a sailor in Moby-Dick
-L | SOS stands for "Save Our Souls" | It doesn't stand for anything. It's just easy in Morse
-L | "News" stands for north, east, west and south | It's just the plural of new
-L | "Posh" stands for "port out, starboard home" | There's no evidence for it at all
-L | A marathon has been the same length since ancient Greece | It was set at the 1908 London Olympics, to suit the royals
-L | Americans came up with the word "soccer" | The English did, short for "association"
-L | Table tennis was invented in China | It was a Victorian after-dinner game in England
-L | Badminton is named after the man who invented it | It's named after a country house
-L | The @ sign was invented for email | It's hundreds of years old
-L | The Bible says that Eve ate an apple | It just says fruit
-L | The Bible says there were three wise men | It never says how many
-L | It's illegal to die in the Houses of Parliament | There's no such law
-L | Pencils used to have lead in them | It has always been graphite
-L | The black box on a plane is black | It's bright orange, so it can be found
-L | Pablo Picasso's full name is only four words long | It's more than 20 words long. His mum was thorough
+L | The biggest desert in the world is the Sahara | It's Antarctica. Pack a different hat
+L | The clock tower at the British Parliament is officially called Big Ben | It's Elizabeth Tower. Ben is the bell inside
+L | Tower Bridge was sold to an American who moved it to Arizona | That was London Bridge. They did move it, brick by brick
+L | The Eiffel Tower was built for the Olympics | It was for a world fair, and it was meant to come down after 20 years
+L | The Statue of Liberty was painted green to match the sea | She's copper. She started out brown and let herself go
+L | The pyramids were built by slaves | They were paid workers, and part of the pay was beer
+L | Cleopatra's family came from Egypt | They were Greek. She was one of the first to bother learning the language
+L | Every gladiator fight was to the death | Most of them survived. Gladiators were expensive
+L | In Columbus's day, people thought the Earth was flat | They'd known it was round for well over 1,000 years. Some have since forgotten
+L | Henry VIII wrote "Greensleeves" | It came along after he died. He'd have taken the credit
+L | The Mona Lisa was famous from the day she was painted | She became a star when she was stolen, in 1911
+L | Panama hats come from Panama | They're from Ecuador, and they're sick of explaining it
+L | Chinese chequers comes from China | It comes from Germany. A salesman thought "Chinese" sounded exciting
+L | Guinea pigs come from Guinea | They're from South America. They're not pigs, either
+L | The Hundred Years' War lasted 100 years | It was 116. Nobody wanted to be the one to say
+L | Your funny bone is a bone | It's a nerve. It's also not funny
+L | Shaved hair grows back thicker | It just feels that way. Ask anyone's upper lip
+L | You lose most of your body heat through your head | About 10%. Mums lied to sell hats
+L | Different parts of your tongue taste different flavours | Every bit does the lot. Your school textbook owes you an apology
+L | Going outside with wet hair gives you a cold | It's a virus. Please don't tell anyone's gran
+L | Reading in the dark ruins your eyesight | It only makes your eyes tired. All that torchlight for nothing
+L | Humans have exactly five senses | There are more, like balance. A sense of humour isn't official
+L | Your blood is blue until it meets the air | It's red all the time. You're not a lobster
+L | You have to wait an hour after lunch before you swim | You don't. The adults just wanted to sit down
+L | "Golf" stands for "Gentlemen Only, Ladies Forbidden" | It's probably from an old Dutch word for a club
+L | "SOS" stands for "Save Our Souls" | It stands for nothing. It's just easy to tap out in a panic
+L | "Posh" stands for "Port Out, Starboard Home" | A posh story, but nobody has ever found the ticket
+L | "News" comes from north, east, west and south | It's just things that are new. Sorry
+L | "Kangaroo" means "I don't understand you" | It's from an Aboriginal word for a kangaroo. They understood fine
+L | "Wi-Fi" is short for "Wireless Fidelity" | It's short for nothing. A branding firm thought it sounded nice
+L | Olympic gold medals are solid gold | They're mostly silver. All that running
+L | Golf balls have dimples so the club can grip them | It's to make them fly further. Yours still went in the lake
+L | The length of a marathon is exactly how far the ancient Greek messenger ran | It was set in 1908, so it could finish by the royal box
+L | The first basketball hoops were hula hoops | They were peach baskets, and somebody had to climb up for the ball
+L | Post-it Notes are yellow because tests showed it helps you remember | The lab next door had some spare yellow paper
+L | Worcestershire sauce was invented by monks | It was two chemists who left a bad batch in the cellar
+L | Goats will eat tin cans | They're after the label. They're actually fussy
+L | Hedgehogs carry apples home on their spines | They don't even like apples much. Someone in ancient Rome started it
+L | Cats purr only when they're happy | They do it when they're stressed or hurt as well. Very hard to read, cats
+L | Chewing a pencil can give you lead poisoning | There's no lead in it. It's graphite. Still, stop it
+L | Thomas Edison invented the first light bulb | Others got there first. He made one that lasted, and told everyone
+L | The tomato is officially a vegetable everywhere except America | It's a fruit. America's top court is the one that called it a vegetable
+L | A Swiss town pays people to laugh at tourists' jokes | The tourists would never know
+L | The Dutch are so tall because of a law about cheese | They are the tallest people in the world. No law, plenty of cheese
+L | A Canadian town once hired a goose as a traffic warden | It would have enjoyed it far too much
+L | Queen Victoria kept a pet kangaroo that boxed her guards | She'd have been knocked out of the running
+L | There's a Scottish island where the postman is a seal | You'd get your letters. Damp, but you'd get them
+L | A Texas man left his whole ranch to his favourite armadillo | It would have rolled up and refused to discuss it
+L | A tortoise once won the London Marathon's fancy dress prize, without a costume | People do run it dressed as rhinos, though
+L | A Spanish restaurant was fined because its waiters were too cheerful | You can be fined for a lot of things. Not for that
+L | A French town holds a yearly contest for the best excuse for being late | The winner would never turn up
+L | An American airline once let a pony fly in first class because it had enough air miles | Mini horses really have flown as helpers. No upgrades, though
+L | A Norwegian town has a ski lift just for dogs | It has one for bicycles, though. In Trondheim
+L | A German supermarket hired a professional whistler to keep the queue calm | Slow checkouts for a chat are real. They're Dutch
+L | A Welsh choir was once banned from a train for making people cry | They'd have been asked for an encore
+L | The Queen's corgis had their own tiny passports | Corgis don't queue
+L | A New York pigeon was given a season ticket for the subway | They do ride the trains. They don't pay
+L | An airline once lost a man's cello and found it playing in an orchestra | It would have travelled with the string section
+L | An Austrian man was allowed to wear a teapot on his head in his driving licence photo | It was a colander. He said it was religious
+L | A town in Italy banned people from going up stairs backwards | One did tell people it was forbidden to die, because the cemetery was full
+L | The Swedish army once chased a submarine that turned out to be a very large trout | They did suspect herring, though. Seriously
+L | A Japanese island is ruled by deer who hold a meeting every morning | The deer in Nara do bow for biscuits, so give it time
+L | A Dutch town was flooded with beer when a brewery cat sat on a lever | London did have a beer flood once. No cat was involved
+L | A lost hiker in Canada was rescued after teaching a moose to wave | The moose would have wanted a finder's fee
+L | A Greek ferry was delayed for a day because a pelican was in the captain's chair | Mykonos really does have a famous pelican. He walks everywhere
+L | An Irish sheep once finished third in a horse race | It would have been a close shave
 `;
 
 export const FACTS = LINES.trim().split("\n").map((line) => {

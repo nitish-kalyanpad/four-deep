@@ -3,20 +3,23 @@
 
 import { LIKELY, NEVER, SPLIT, CATEGORIES, RULES, DARES, TRUTHS, SYNC } from "./content.js";
 import { FACTS } from "./facts.js";
+import { PAIRS } from "./liar.js";
 import { MAX_PLAYERS, PRETEND_PLAYERS, MAX_SIPS_PER_ROUND, WATER_EVERY } from "./config.js";
 
 export const DRINKS = ["pint", "wine", "tumbler", "soft"];
-export const GAMES = ["shuffle", "fib", "kings", "likely", "never", "split", "sync", "truth", "draw", "hilo"];
+export const GAMES = ["shuffle", "fib", "liar", "kings", "likely", "never", "split", "sync", "truth", "draw", "hilo"];
 export const STAKES = ["drinks", "points"]; // points is the no-drinks version
 const SHUFFLED = GAMES.filter((g) => g !== "shuffle" && g !== "kings");
 const TURN_STAGES = ["guess", "draw", "pick", "rule", "choose", "perform"];
 const SUITS = ["S", "H", "D", "C"];
+export const NEEDS_THREE = ["liar"]; // no use to two people
 const TIMEOUT_MS = 3000;
 
 // Which submissions each stage waits for before it can move on by itself.
 const COLLECTS = {
   vote: { fib: "answer", likely: "vote", never: "answer", split: "answer", sync: "answer" },
-  accuse: { never: "vote" },
+  brief: { liar: "ready" },
+  accuse: { never: "vote", liar: "vote" },
   ready: { draw: "ready" },
   armed: { draw: "tap" },
   race: { kings: "tap" },
@@ -139,6 +142,12 @@ export function removePlayer(s, id, rng = Math.random) {
   }
   s.players = s.players.filter((p) => p.id !== id);
   const r = s.round;
+  // No liar, or nobody left to hide among: call the round off.
+  if (r?.game === "liar" && r.stage !== "reveal" && (r.secret.liar === id || s.players.length < 3)) {
+    r.void = true;
+    r.in = {};
+    reveal(s, {});
+  }
   if (r?.in && r.stage !== "reveal") {
     delete r.in[id];
     if (r.secret?.owned) r.secret.owned = r.secret.owned.filter((q) => q !== id);
@@ -164,6 +173,7 @@ export function act(s, pid, a, rng = Math.random) {
     case "game":
       if (pid !== s.hostId || !GAMES.includes(a.game)) return false;
       if (here(s).length < 2) addBots(s);
+      if (NEEDS_THREE.includes(a.game) && here(s).length < 3) { removeBots(s, rng); return false; }
       s.mode = a.game;
       s.kings = null;
       startRound(s, rng);
@@ -268,8 +278,13 @@ function startRound(s, rng) {
   s.sinceWater++;
   let game = s.mode;
   if (game === "shuffle") {
-    const pool = SHUFFLED.filter((g) => g !== s.lastGame);
+    const pool = SHUFFLED.filter((g) => g !== s.lastGame && (here(s).length > 2 || !NEEDS_THREE.includes(g)));
     game = pool[int(rng, pool.length)];
+  }
+  if (NEEDS_THREE.includes(game) && here(s).length < 3) { // people have left: back to the lobby
+    s.mode = null;
+    s.round = null;
+    return;
   }
   s.lastGame = game;
   if (!player(s, s.turn)?.connected) passTurn(s);
@@ -277,6 +292,14 @@ function startRound(s, rng) {
   if (game === "fib") {
     const { claim, story, lie } = deal(s, "facts", FACTS, rng);
     s.round = { game, stage: "vote", claim, secret: { story, lie }, in: {} };
+  }
+  if (game === "liar") {
+    const { says, clues } = deal(s, "pairs", PAIRS, rng), odd = int(rng, 2);
+    const liar = here(s)[int(rng, here(s).length)].id;
+    s.round = { game, stage: "brief", first: s.turn, secret: { liar, civil: says[1 - odd], odd: says[odd] }, in: {} };
+    const lines = shuffle([...clues[1 - odd]], rng);
+    const bots = s.players.filter((p) => p.bot);
+    if (bots.length) s.round.clues = Object.fromEntries(bots.map((p) => [p.id, p.id === liar ? clues[odd][0] : lines.pop()]));
   }
   if (game === "likely") s.round = { game, stage: "vote", prompt: deal(s, "likely", LIKELY, rng), in: {} };
   if (game === "never") s.round = { game, stage: "vote", prompt: deal(s, "never", NEVER, rng), in: {} };
@@ -316,6 +339,12 @@ function finish(s, rng) {
   const r = s.round;
   const entries = Object.entries(r.in).filter(([id]) => player(s, id));
 
+  if (r.stage === "brief") {
+    r.stage = "accuse";
+    r.in = {};
+    return;
+  }
+  if (r.game === "liar") return accusations(s, entries, [r.secret.liar]);
   if (r.stage === "ready") {
     r.stage = "armed";
     r.delay = 1800 + int(rng, 3700);
@@ -355,15 +384,7 @@ function finish(s, rng) {
       r.in = {};
       return;
     }
-    // An innocent who accuses the wrong person pays 1. The guilty pay for each
-    // person who caught them, up to 3. Their own accusation is only a bluff, so
-    // it's free, and a good enough poker face gets away with it.
-    const sips = {}, { owned } = r.secret;
-    for (const [id, accused] of entries) {
-      if (owned.includes(accused)) sips[accused] = Math.min(3, (sips[accused] || 0) + 1);
-      else if (!owned.includes(id)) sips[id] = 1;
-    }
-    return reveal(s, sips);
+    return accusations(s, entries, r.secret.owned);
   }
   if (r.game === "fib") {
     const fooled = entries.filter(([, v]) => (v === 1) !== r.secret.lie);
@@ -379,6 +400,18 @@ function finish(s, rng) {
     const losers = a.length === b.length ? entries : a.length < b.length ? a : b;
     return reveal(s, Object.fromEntries(losers.map(([id]) => [id, a.length === b.length ? 1 : 2])));
   }
+}
+
+// An innocent who accuses the wrong person pays 1. The guilty pay for each
+// person who caught them, up to 3. Their own accusation is only a bluff, so
+// it's free, and a good enough poker face gets away with it.
+function accusations(s, entries, guilty) {
+  const sips = {};
+  for (const [id, accused] of entries) {
+    if (guilty.includes(accused)) sips[accused] = Math.min(3, (sips[accused] || 0) + 1);
+    else if (!guilty.includes(id)) sips[id] = 1;
+  }
+  reveal(s, sips);
 }
 
 // Being the only one costs double, except between two people, where one of you
@@ -399,7 +432,7 @@ function reveal(s, sips) {
   }
   s.round.stage = "reveal";
   s.round.sips = total;
-  if (["kings", "hilo", "truth"].includes(s.round.game)) {
+  if (["kings", "hilo", "truth", "liar"].includes(s.round.game)) {
     s.round.by = s.turn;
     passTurn(s);
   }
@@ -502,6 +535,8 @@ export function viewFor(s, pid) {
     const { in: given, secret, ...rest } = r;
     round = { ...rest };
     if (secret && r.stage === "reveal") Object.assign(round, secret);
+    // Each phone is told its own statement, but not that it's the odd one.
+    else if (secret?.liar) round.statement = pid === secret.liar ? secret.odd : secret.civil;
     if (given) {
       round.answered = Object.keys(given);
       round.mine = given[pid] ?? null;

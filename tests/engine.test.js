@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRoom, join, act, botMove, viewFor, setConnected, removePlayer, GAMES } from "../js/engine.js";
 import { FACTS } from "../js/facts.js";
+import { PAIRS } from "../js/liar.js";
 import * as content from "../js/content.js";
 import * as ui from "../js/ui.js";
 import { MAX_SIPS_PER_ROUND, MAX_PLAYERS } from "../js/config.js";
@@ -283,7 +284,7 @@ test("the facts: 500, evenly split, complete and all different", () => {
 // The table asked for clean, general fun. Add words here rather than relying on memory.
 test("prompts stay clean: no nudity, romance, hangovers or toilet humour", () => {
   const off = /\b(naked|nud(e|ity)|skinny.dipping|topless|undress\w*|underwear|breasts?|in the act|kiss\w*|ex|exes|crush|crushes|fancied|flirt\w*|situationship|sex\w*|seduce|aphrodisiac|hangovers?|hungover|drunk-\w+|twerk|farts?|farting|pee|peed|poos?|wee|weeing|urine|bums?|toilet trip|vagina\w*)\b/i;
-  const all = [...Object.values(content).flat(9), ...FACTS.flatMap((f) => [f.claim, f.story])];
+  const all = [...Object.values(content).flat(9), ...FACTS.flatMap((f) => [f.claim, f.story]), ...PAIRS.flatMap((p) => [p.says, p.clues].flat(9))];
   assert.deepEqual(all.filter((line) => off.test(line)), []);
 });
 
@@ -324,6 +325,42 @@ test("facts: a fresh order each table, and no repeats across tables until all 50
   assert.equal(seen.size, 500);
   assert.equal(openers.size, 10);
   assert.deepEqual(createRoom("ABCD", { junk: "no", bad: [1, "x"] }).bags, {});
+});
+
+test("find the liar: each phone sees only its own statement, and nobody is told they're the liar", () => {
+  assert.ok(PAIRS.length >= 50 && PAIRS.every((p) => p.says.length === 2 && p.clues.every((c) => c.length === 3 && c.every(Boolean))));
+  const { s, ids } = table(4);
+  act(s, ids[0], { type: "game", game: "liar" });
+  const { liar, civil, odd } = s.round.secret, good = ids.filter((id) => id !== liar);
+  for (const id of ids) {
+    const v = viewFor(s, id), text = JSON.stringify(v);
+    assert.equal(v.round.statement, id === liar ? odd : civil);
+    assert.ok(!text.includes(id === liar ? civil : odd) && !text.includes('"liar":"'));
+  }
+  ids.forEach((id) => send(s, id, "ready"));
+  assert.equal(s.round.stage, "accuse");
+  send(s, liar, "vote", { id: good[0] });
+  send(s, good[0], "vote", { id: liar });
+  send(s, good[1], "vote", { id: liar });
+  send(s, good[2], "vote", { id: good[0] });
+  assert.deepEqual(s.round.sips, { [liar]: 2, [good[2]]: 1 });
+});
+
+test("find the liar: needs three, and is called off if the liar leaves", () => {
+  const two = table(2);
+  assert.equal(act(two.s, two.ids[0], { type: "game", game: "liar" }), false);
+  for (let i = 0; i < 40; i++) { act(two.s, two.ids[0], { type: "game", game: "shuffle" }); assert.notEqual(two.s.round.game, "liar"); act(two.s, two.ids[0], { type: "lobby" }); }
+  for (let tries = 0; tries < 20; tries++) {
+    const { s, ids } = table(4);
+    act(s, ids[0], { type: "game", game: "liar" });
+    if (s.round.secret.liar === ids[0]) continue;
+    removePlayer(s, s.round.secret.liar);
+    assert.ok(s.round.void && s.round.stage === "reveal");
+    assert.deepEqual(s.round.sips, {});
+    removePlayer(s, s.players[2].id);
+    send(s, ids[0], "next");
+    assert.equal(s.mode, null);
+  }
 });
 
 test("two players: no double for being the only one, and no pointless choices in kings", () => {
@@ -410,6 +447,7 @@ test("thousands of random moves: nothing sticks, throws or over-pours", () => {
     let last = 0, stuck = 0;
     act(s, ids[0], { type: "game", game: GAMES[seed % GAMES.length] }, rng);
     for (let i = 0; i < 1500; i++) {
+      if (!s.round) act(s, ids[0], { type: "game", game: "shuffle" }, rng); // too few left for that game
       const before = JSON.stringify(s);
       const pid = s.players[Math.floor(rng() * s.players.length)].id;
       const other = s.players[Math.floor(rng() * s.players.length)].id;
