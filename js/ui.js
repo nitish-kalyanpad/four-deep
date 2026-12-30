@@ -24,7 +24,7 @@ const blurbs = (v, w) => {
     fib: `500 ridiculous claims. Half are true. Get fooled and ${w.pay}`,
     kings: "Draw a card, do what it says, fear the fourth king",
     likely: two ? `Agree who it is and they ${w.pay}. Disagree and you both do` : `Vote in secret. The winner ${w.pays} for every vote`,
-    never: `Own up on your phone. The guilty ${w.pay}`,
+    never: two ? `Own up on your phone. The guilty ${w.pay}` : "Own up in secret, then work out who did it",
     split: two ? `Pick a side. Disagree and you both ${w.pay}` : `Pick a side. The smaller side ${w.pays}`,
     sync: two ? `Pick the same answer, or you both ${w.pay}` : `Match someone else's answer, or ${w.pay}`,
     truth: `Answer it, do it, or ${w.owe(2)}`,
@@ -189,6 +189,13 @@ export function round(v) {
       <button class="slab b" data-act="answer" data-value="1">${r.options[1]}</button></div></section>`;
   }
 
+  if (r.stage === "accuse") {
+    const guess = `${r.count === 1 ? "One of you has" : `${r.count} of you have`} done it. ${mine ? "" : "Who?"}`;
+    return h`<section>${title}<p class="say">Never have I ever ${r.prompt}</p><h1>${guess}</h1>
+      ${mine ? waiting(v) : h`<p class="say">Guess wrong and you ${w.owe(1)}. Guilty? Blame someone else.</p>
+      <div class="picks">${v.players.filter((p) => p.id !== v.you).map((p) => pick(v, p, "vote"))}</div>`}</section>`;
+  }
+
   if (r.stage === "ready") return h`<section>${title}<h1>Thumbs up</h1>
     <p class="say">When the screen says TAP, tap. Slowest ${w.owes(2)}${v.players.length > 4 ? ", second slowest 1" : ""}. Jump early and it's 3.</p>
     ${mine ? waiting(v) : h`<button class="big" data-act="ready">I'm ready</button>`}</section>`;
@@ -313,8 +320,19 @@ function why(v) {
   }
   if (r.game === "fib") return h`${question(r)}<p class="say">${r.story}.</p>
     <dl class="tally"><div><dt>Got it</dt><dd>${names(v, voters(r.lie ? 1 : 0)) || "Nobody"}</dd></div><div><dt>Fooled</dt><dd>${names(v, voters(r.lie ? 0 : 1)) || "Nobody"}</dd></div></dl>`;
-  if (r.game === "never") return h`${question(r)}<dl class="tally">
-    <div><dt>Have</dt><dd>${names(v, voters(1)) || "Nobody, apparently"}</dd></div><div><dt>Never</dt><dd>${names(v, voters(0)) || "Nobody"}</dd></div></dl>`;
+  if (r.game === "never") {
+    const owned = (r.owned ?? []).filter((id) => who(v, id)), accused = Object.values(g).some((x) => typeof x === "string");
+    const caught = owned.filter((id) => voters(id).length), away = owned.filter((id) => !voters(id).length);
+    const wrong = Object.keys(g).filter((id) => who(v, id) && !owned.includes(id) && !owned.includes(g[id]));
+    return h`${question(r)}
+      ${!owned.length ? h`<p class="say">Not one of you? Sure.</p>` : owned.length === v.players.length ? h`<p class="say">Every single one of you. Beautiful.</p>` : ""}
+      ${owned.length > 0 && h`<dl class="tally">${accused
+        ? h`${caught.map((id) => h`<div><dt>${name(v, id)}</dt><dd>Caught by ${lcList(v, voters(id))}</dd></div>`)}
+          ${away.map((id) => h`<div><dt>${name(v, id)}</dt><dd>Did it, and got away with it</dd></div>`)}
+          ${wrong.length > 0 && h`<div><dt>${names(v, wrong)}</dt><dd>Accused the innocent</dd></div>`}`
+        : h`<div><dt>Guilty</dt><dd>${names(v, owned)}</dd></div>`}</dl>`}
+      ${who(v, r.teller) && h`<p class="verdict">Story time</p><p class="say">${r.teller === v.you ? "You've been picked. The table wants the full story." : `${name(v, r.teller)} has to tell the full story. Ask questions.`}</p>`}`;
+  }
   if (r.game === "truth") return h`<p class="say">${r.done === undefined ? "Skipped." : r.what === "truth" ? (r.done ? `${name(v, r.by)} answered. Believe it or don't.` : `${name(v, r.by)} wouldn't say.`) : r.done ? `${name(v, r.by)} did the dare.` : `${name(v, r.by)} backed out.`}</p>`;
   if (r.game === "sync") return h`${question(r)}<dl class="tally">${r.options.map((o, i) => [o, voters(i)]).filter(([, x]) => x.length).map(([o, x]) => h`<div><dt>${o}</dt><dd>${names(v, x)}</dd></div>`)}</dl>`;
   if (r.game === "split") return h`<dl class="tally">${r.options.map((o, i) => h`<div><dt>${o}</dt><dd>${names(v, voters(i)) || "Nobody"}</dd></div>`)}</dl>`;

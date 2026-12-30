@@ -16,6 +16,7 @@ const TIMEOUT_MS = 3000;
 // Which submissions each stage waits for before it can move on by itself.
 const COLLECTS = {
   vote: { fib: "answer", likely: "vote", never: "answer", split: "answer", sync: "answer" },
+  accuse: { never: "vote" },
   ready: { draw: "ready" },
   armed: { draw: "tap" },
   race: { kings: "tap" },
@@ -87,7 +88,8 @@ export function removePlayer(s, id, rng = Math.random) {
   const r = s.round;
   if (r?.in && r.stage !== "reveal") {
     delete r.in[id];
-    if (r.game === "likely") for (const k in r.in) if (r.in[k] === id) delete r.in[k];
+    if (r.secret?.owned) r.secret.owned = r.secret.owned.filter((q) => q !== id);
+    if (r.game === "likely" || r.stage === "accuse") for (const k in r.in) if (r.in[k] === id) delete r.in[k];
   }
   if (s.kings) {
     if (s.kings.queen === id) s.kings.queen = null;
@@ -161,7 +163,7 @@ export function act(s, pid, a, rng = Math.random) {
   if (wanted) {
     if (a.type !== wanted || pid in r.in) return false;
     let v = true;
-    if (wanted === "vote") { if (!player(s, a.id)) return false; v = a.id; }
+    if (wanted === "vote") { if (!player(s, a.id) || (r.stage === "accuse" && a.id === pid)) return false; v = a.id; }
     if (wanted === "answer") { if (!Number.isInteger(a.value) || a.value < 0 || a.value >= (r.options?.length ?? 2)) return false; v = a.value; }
     if (wanted === "tap") {
       if (r.stage === "armed" && a.early === true) v = -1;
@@ -286,8 +288,27 @@ function finish(s, rng) {
     return reveal(s, Object.fromEntries(Object.entries(tally).filter(([, c]) => c === top)));
   }
   if (r.game === "never") {
-    const guilty = entries.filter(([, v]) => v === 1);
-    return reveal(s, Object.fromEntries(guilty.map(([id]) => [id, alone(guilty, entries)])));
+    if (r.stage === "vote") {
+      const owned = entries.filter(([, v]) => v === 1).map(([id]) => id);
+      r.secret = { owned, teller: owned.length ? owned[int(rng, owned.length)] : null };
+      r.count = owned.length;
+      // Two players, or everyone the same: the number alone gives it away.
+      if (entries.length < 3 || !owned.length || owned.length === entries.length) {
+        return reveal(s, Object.fromEntries(owned.map((id) => [id, 1])));
+      }
+      r.stage = "accuse";
+      r.in = {};
+      return;
+    }
+    // An innocent who accuses the wrong person pays 1. The guilty pay for each
+    // person who caught them, up to 3. Their own accusation is only a bluff, so
+    // it's free, and a good enough poker face gets away with it.
+    const sips = {}, { owned } = r.secret;
+    for (const [id, accused] of entries) {
+      if (owned.includes(accused)) sips[accused] = Math.min(3, (sips[accused] || 0) + 1);
+      else if (!owned.includes(id)) sips[id] = 1;
+    }
+    return reveal(s, sips);
   }
   if (r.game === "fib") {
     const fooled = entries.filter(([, v]) => (v === 1) !== r.secret.lie);

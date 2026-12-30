@@ -74,11 +74,44 @@ test("most likely: top vote-getter drinks their votes, and votes stay secret unt
   assert.deepEqual(sips(s), [0, 0, 3, 0]);
 });
 
-test("never: a lone wolf drinks double", () => {
-  const { s, ids } = table();
+function owned(answers) {
+  const { s, ids } = table(answers.length);
   act(s, ids[0], { type: "game", game: "never" });
-  ids.forEach((id, i) => send(s, id, "answer", { value: i === 1 ? 1 : 0 }));
-  assert.deepEqual(sips(s), [0, 2, 0, 0]);
+  ids.forEach((id, i) => send(s, id, "answer", { value: answers[i] }));
+  return { s, ids };
+}
+
+test("never: only the number of guilty is shown, then accusations settle it", () => {
+  const { s, ids } = owned([0, 1, 0, 1]);
+  assert.equal(s.round.stage, "accuse");
+  const v = viewFor(s, ids[0]);
+  assert.equal(v.round.count, 2);
+  assert.ok(!("owned" in v.round) && !("teller" in v.round) && !("secret" in v.round) && !("given" in v.round));
+  assert.deepEqual(v.round.answered, []);
+  assert.equal(send(s, ids[0], "vote", { id: ids[0] }), false);
+  send(s, ids[0], "vote", { id: ids[1] });
+  send(s, ids[1], "vote", { id: ids[2] });
+  send(s, ids[2], "vote", { id: ids[1] });
+  send(s, ids[3], "vote", { id: ids[1] });
+  // Player 1 is caught by three; player 3 gets away, and nobody innocent was wrong.
+  assert.deepEqual(sips(s), [0, 3, 0, 0]);
+  const end = viewFor(s, ids[0]).round;
+  assert.deepEqual(end.owned, [ids[1], ids[3]]);
+  assert.ok(end.owned.includes(end.teller));
+});
+
+test("never: wrong accusers pay, and there's no accusing when the number says it all", () => {
+  const { s, ids } = owned([1, 0, 0]);
+  send(s, ids[0], "vote", { id: ids[1] });
+  send(s, ids[1], "vote", { id: ids[2] });
+  send(s, ids[2], "vote", { id: ids[0] });
+  // The guilty one's own bluff costs nothing extra.
+  assert.deepEqual(sips(s), [1, 1, 0]);
+  for (const [answers, want] of [[[0, 0, 0], [0, 0, 0]], [[1, 1, 1], [1, 1, 1]], [[1, 0], [1, 0]]]) {
+    const t = owned(answers);
+    assert.equal(t.s.round.stage, "reveal");
+    assert.deepEqual(sips(t.s), want);
+  }
 });
 
 test("split: minority drinks, a tie costs everyone, agreement is free", () => {
@@ -276,27 +309,26 @@ test("quick draw: with five or more the second slowest pays too", () => {
 
 test("dares: swap what you owe, hold the table up, or bottle it and pay", () => {
   const { s, ids } = table(3);
-  act(s, ids[0], { type: "game", game: "never" });
-  endVote(s, ids, [0, 1, 1]);
-  assert.equal(send(s, ids[0], "dare"), false);
+  act(s, ids[0], { type: "game", game: "sync" });
+  endVote(s, ids, [0, 1, 2]);
   assert.ok(send(s, ids[1], "dare"));
   assert.equal(send(s, ids[1], "dare"), false);
   assert.ok(send(s, ids[2], "dare"));
-  assert.deepEqual(sips(s), [0, 0, 0]);
+  assert.deepEqual(sips(s), [1, 0, 0]);
   assert.equal(send(s, ids[0], "next"), false);
   send(s, ids[1], "dared", { done: true });
   assert.equal(send(s, ids[0], "next"), false);
   send(s, ids[2], "dared", { done: false });
   assert.equal(send(s, ids[2], "dared", { done: true }), false);
-  assert.deepEqual(sips(s), [0, 0, 1]);
+  assert.deepEqual(sips(s), [1, 0, 1]);
   assert.ok(send(s, ids[0], "next"));
 });
 
 test("dares: the host can move on, and a dropped phone doesn't block", () => {
   for (const how of ["skip", "drop"]) {
     const { s, ids } = table(3);
-    act(s, ids[0], { type: "game", game: "never" });
-    endVote(s, ids, [0, 1, 1]);
+    act(s, ids[0], { type: "game", game: "sync" });
+    endVote(s, ids, [0, 1, 2]);
     send(s, ids[1], "dare");
     assert.equal(send(s, ids[2], "skip"), false);
     if (how === "skip") assert.ok(send(s, ids[0], "skip"));

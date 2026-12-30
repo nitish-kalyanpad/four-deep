@@ -6,7 +6,7 @@ Party games for two to six people, with drinks or without. One person opens a ta
 | --- | --- |
 | Spot the lie | 500 claims, half of them true. Get fooled and drink 1, or 2 if it was only you |
 | Most likely to | Vote in secret. Whoever gets the most votes drinks that many |
-| Never have I ever | Own up on your phone. The guilty drink 1, or 2 if you're the only one |
+| Never have I ever | Own up in secret, see how many have done it, then accuse someone. Wrong guesses drink 1; the guilty drink for everyone who caught them, up to 3 |
 | Would you rather | The smaller side drinks 2. A tie costs everyone 1 |
 | Quick draw | Slowest thumb drinks 2. Going early costs 3 |
 | Higher or lower | The pot grows with every right answer. Wrong drinks it |
@@ -20,7 +20,7 @@ Party games for two to six people, with drinks or without. One person opens a ta
 
 There's nothing to set. The rules follow however many people have joined, and people can join or leave mid-game.
 
-- **Two:** being the only one no longer costs double, *Would you rather* and *Think alike* become "do we agree?", and Kings skips choices with only one answer.
+- **Two:** *Never have I ever* skips the accusing and the guilty drink 1, being the only one fooled no longer costs double, *Would you rather* and *Think alike* become "do we agree?", and Kings skips choices with only one answer.
 - **Five or six:** the second slowest in *Quick draw* drinks 1 as well.
 
 ## Different every time
