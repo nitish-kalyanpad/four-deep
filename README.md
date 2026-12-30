@@ -1,1 +1,52 @@
-# four-deep
+# Four Deep
+
+Six drinking games for four phones and one table. One person opens a table, everyone else scans the code, and all the phones play together. No app, no accounts, no server to run.
+
+| Game | How you end up drinking |
+| --- | --- |
+| Most likely to | Vote in secret. Whoever gets the most votes drinks that many |
+| Never have I ever | Own up on your phone. The guilty drink 1, or 2 if you're the only one |
+| Would you rather | The smaller side drinks 2. A tie costs everyone 1 |
+| Quick draw | Slowest thumb drinks 2. Going early costs 3 |
+| Higher or lower | The pot grows with every right answer. Wrong drinks it |
+| Kings | A full deck with mates, house rules, a question master and the fourth king's cup |
+
+**House mix** shuffles everything except Kings. A water round comes up after every 12 rounds, and no round hands out more than 5 sips. Anyone can play alcohol-free.
+
+It's built for four, works with two, and has room for six.
+
+## Put it online with GitHub Pages
+
+1. Push these files to a GitHub repository.
+2. Open **Settings → Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**, then `main` and `/ (root)`, and save.
+4. After a minute or so the site is at `https://<your-username>.github.io/<repository>/`.
+
+There is no build step. On a free GitHub account the repository has to be public for Pages to work.
+
+## How the phones talk to each other
+
+GitHub Pages only serves files, so one phone runs the game: the one that opened the table. The others connect straight to it over WebRTC. A free public service, the [PeerJS](https://peerjs.com) broker, introduces them.
+
+- **The host's phone must stay on the game screen.** If it locks or switches app, everyone sees a "trying again" message until it's back. The game asks the phone not to sleep.
+- **Reloading is safe.** Guests get their seat back, and the host's phone restores the table. A guest who closed the tab can rejoin with the same name.
+- **Some Wi-Fi blocks phone-to-phone connections**, mostly in offices and hotels. Mobile data usually works.
+- **The public broker has no uptime guarantee.** To run your own, use [peerjs-server](https://github.com/peers/peerjs-server) and set `PEER_OPTIONS` in `js/config.js`.
+
+## Make it yours
+
+- `js/content.js` has every question and category. Edit freely.
+- `js/config.js` has the player limit, sips per glass, the cap per round and how often water comes up.
+- `js/engine.js` has the rules, `js/ui.js` the screens, `js/net.js` the connections.
+
+## Run it on your computer
+
+```bash
+npm start
+```
+
+Then open http://localhost:8080. Each browser tab can be a different player. `npm test` runs the rules tests. You need Python 3 for the first and Node 22 for the second.
+
+## Credits
+
+[PeerJS](https://github.com/peers/peerjs) and [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT). Dela Gothic One and Figtree (SIL Open Font License). Licences are next to the files.

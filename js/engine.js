@@ -1,0 +1,359 @@
+// The rules. No DOM and no network in here: the host's browser feeds in
+// actions, and every phone gets its own view with the secrets taken out.
+
+import { LIKELY, NEVER, SPLIT, CATEGORIES } from "./content.js";
+import { MAX_PLAYERS, MIN_PLAYERS, MAX_SIPS_PER_ROUND, WATER_EVERY } from "./config.js";
+
+export const DRINKS = ["pint", "wine", "tumbler", "soft"];
+export const GAMES = ["shuffle", "kings", "likely", "never", "split", "draw", "hilo"];
+const SHUFFLED = ["likely", "never", "split", "draw", "hilo"];
+const SUITS = ["S", "H", "D", "C"];
+const TIMEOUT_MS = 3000;
+
+// Which submissions each stage waits for before it can move on by itself.
+const COLLECTS = {
+  vote: { likely: "vote", never: "answer", split: "answer" },
+  ready: { draw: "ready" },
+  armed: { draw: "tap" },
+  race: { kings: "tap" },
+};
+
+export function createRoom(code) {
+  return {
+    code, players: [], nextId: 1, hostId: null, mode: null, n: 0, sinceWater: 0,
+    turn: null, lastGame: null, round: null, kings: null, bags: {},
+  };
+}
+
+export const cleanName = (s) =>
+  String(s ?? "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, 12).trim();
+
+const sameName = (a, b) => a.toLocaleLowerCase() === b.toLocaleLowerCase();
+const player = (s, id) => s.players.find((p) => p.id === id);
+const here = (s) => s.players.filter((p) => p.connected);
+
+// Seats a player, or gives them their old seat back. The token is a secret only
+// that phone knows; a matching name also works if the seat's phone has dropped.
+export function join(s, { token, name, drink }) {
+  name = cleanName(name);
+  if (typeof token !== "string" || token.length < 8 || token.length > 64) return { error: "bad" };
+  let p = s.players.find((q) => q.token === token);
+  if (!p) {
+    if (!name) return { error: "name" };
+    p = s.players.find((q) => sameName(q.name, name));
+    if (p && (p.connected || p.id === s.hostId)) return { error: "taken" };
+    if (p) p.token = token;
+  }
+  if (p) {
+    p.connected = true;
+    return { id: p.id };
+  }
+  if (s.players.length >= MAX_PLAYERS) return { error: "full" };
+  const used = new Set(s.players.map((q) => q.color));
+  let color = 0;
+  while (used.has(color)) color++;
+  p = { id: "p" + s.nextId++, token, name, color, drink: DRINKS.includes(drink) ? drink : "pint", sips: 0, connected: true };
+  s.players.push(p);
+  s.hostId ??= p.id;
+  s.turn ??= p.id;
+  return { id: p.id };
+}
+
+export function setConnected(s, id, connected, rng = Math.random) {
+  const p = player(s, id);
+  if (!p || p.connected === connected) return false;
+  p.connected = connected;
+  settle(s, rng);
+  return true;
+}
+
+export function removePlayer(s, id, rng = Math.random) {
+  if (!player(s, id) || id === s.hostId) return false;
+  if (s.turn === id) {
+    if (s.round && ["guess", "draw", "pick", "rule"].includes(s.round.stage)) skip(s, rng);
+    if (s.turn === id) passTurn(s);
+  }
+  s.players = s.players.filter((p) => p.id !== id);
+  const r = s.round;
+  if (r?.in && r.stage !== "reveal") {
+    delete r.in[id];
+    if (r.game === "likely") for (const k in r.in) if (r.in[k] === id) delete r.in[k];
+  }
+  if (s.kings) {
+    if (s.kings.queen === id) s.kings.queen = null;
+    if (s.kings.mate && [s.kings.mate.from, s.kings.mate.to].includes(id)) s.kings.mate = null;
+  }
+  settle(s, rng);
+  return true;
+}
+
+// Applies one action from one player. Returns true if anything changed.
+export function act(s, pid, a, rng = Math.random) {
+  const me = player(s, pid);
+  if (!me || !a || typeof a !== "object") return false;
+  const r = s.round;
+
+  switch (a.type) {
+    case "sip": me.sips++; return true;
+    case "unsip": if (!me.sips) return false; me.sips--; return true;
+    case "game":
+      if (pid !== s.hostId || !GAMES.includes(a.game) || here(s).length < MIN_PLAYERS) return false;
+      s.mode = a.game;
+      s.kings = null;
+      startRound(s, rng);
+      return true;
+    case "lobby":
+      if (pid !== s.hostId || !s.mode) return false;
+      s.mode = null; s.round = null; s.kings = null;
+      return true;
+    case "kick": return pid === s.hostId && removePlayer(s, a.id, rng);
+  }
+
+  // Everything below is about the round on screen. A tap that was meant for an
+  // earlier round or stage is dropped, so two people hitting Next is harmless.
+  if (!r || a.n !== s.n || (a.stage && a.stage !== r.stage)) return false;
+
+  if (a.type === "next") {
+    if (r.stage !== "reveal") return false;
+    startRound(s, rng);
+    return true;
+  }
+  if (a.type === "skip") {
+    if (pid !== s.hostId || r.stage === "reveal") return false;
+    skip(s, rng);
+    return true;
+  }
+
+  const wanted = COLLECTS[r.stage]?.[r.game];
+  if (wanted) {
+    if (a.type !== wanted || pid in r.in) return false;
+    let v = true;
+    if (wanted === "vote") { if (!player(s, a.id)) return false; v = a.id; }
+    if (wanted === "answer") { if (a.value !== 0 && a.value !== 1) return false; v = a.value; }
+    if (wanted === "tap") {
+      if (r.stage === "armed" && a.early === true) v = -1;
+      else if (Number.isFinite(a.ms) && a.ms >= 0) v = Math.min(TIMEOUT_MS, Math.round(a.ms));
+      else return false;
+    }
+    r.in[pid] = v;
+    settle(s, rng);
+    return true;
+  }
+
+  if (pid !== s.turn) return false;
+  if (r.stage === "guess" && a.type === "guess" && typeof a.higher === "boolean") return guess(s, a.higher, rng);
+  if (r.stage === "draw" && a.type === "draw") return drawKings(s, rng);
+  if (r.stage === "pick" && a.type === "pick" && player(s, a.id)) return pickKings(s, a.id);
+  if (r.stage === "rule" && a.type === "rule") {
+    const text = String(a.text ?? "").replace(/\s+/g, " ").trim().slice(0, 70);
+    if (!text) return false;
+    s.kings.rules.push({ by: me.name, text });
+    if (s.kings.rules.length > 4) s.kings.rules.shift();
+    reveal(s, {});
+    return true;
+  }
+  return false;
+}
+
+/* ---------- rounds ---------- */
+
+function startRound(s, rng) {
+  s.n++;
+  if (s.sinceWater >= WATER_EVERY) {
+    s.sinceWater = 0;
+    s.round = { game: "water", stage: "reveal", sips: {} };
+    return;
+  }
+  s.sinceWater++;
+  let game = s.mode;
+  if (game === "shuffle") {
+    const pool = SHUFFLED.filter((g) => g !== s.lastGame);
+    game = pool[int(rng, pool.length)];
+  }
+  s.lastGame = game;
+  if (!player(s, s.turn)?.connected) passTurn(s);
+
+  if (game === "likely") s.round = { game, stage: "vote", prompt: deal(s, "likely", LIKELY, rng), in: {} };
+  if (game === "never") s.round = { game, stage: "vote", prompt: deal(s, "never", NEVER, rng), in: {} };
+  if (game === "split") s.round = { game, stage: "vote", options: deal(s, "split", SPLIT, rng), in: {} };
+  if (game === "draw") s.round = { game, stage: "ready", in: {} };
+  if (game === "hilo") s.round = { game, stage: "guess", card: card(rng), pot: 1, last: null };
+  if (game === "kings") {
+    if (!s.kings || s.kings.count === 4 || !s.kings.deck.length) {
+      s.kings = { deck: shuffle(SUITS.flatMap((x) => range(13).map((i) => ({ rank: i + 2, suit: x }))), rng), count: 0, mate: null, queen: null, rules: [] };
+    }
+    s.round = { game, stage: "draw" };
+  }
+}
+
+// Moves on when everyone who is still connected has answered.
+function settle(s, rng) {
+  const r = s.round;
+  if (!r || !COLLECTS[r.stage]?.[r.game]) return;
+  const waiting = here(s);
+  if (waiting.length && waiting.every((p) => p.id in r.in)) finish(s, rng);
+}
+
+// The host's way past someone who has wandered off.
+function skip(s, rng) {
+  const r = s.round;
+  if (COLLECTS[r.stage]?.[r.game]) return finish(s, rng);
+  if (r.stage === "guess" || r.stage === "draw") return passTurn(s);
+  reveal(s, {});
+}
+
+function finish(s, rng) {
+  const r = s.round;
+  const entries = Object.entries(r.in).filter(([id]) => player(s, id));
+
+  if (r.stage === "ready") {
+    r.stage = "armed";
+    r.delay = 1800 + int(rng, 3700);
+    r.in = {};
+    return;
+  }
+  if (r.stage === "armed" || r.stage === "race") {
+    const sips = {};
+    for (const [id, ms] of entries) if (ms < 0) sips[id] = 3;
+    const timed = entries.filter(([, ms]) => ms >= 0);
+    const worst = Math.max(...timed.map(([, ms]) => ms));
+    // Alone among the false starters still means you were slowest, but you did it right.
+    if (timed.length > 1) for (const [id, ms] of timed) if (ms === worst) sips[id] = 2;
+    return reveal(s, sips);
+  }
+  if (r.game === "likely") {
+    const tally = {};
+    for (const [, id] of entries) tally[id] = (tally[id] || 0) + 1;
+    const top = Math.max(0, ...Object.values(tally));
+    return reveal(s, Object.fromEntries(Object.entries(tally).filter(([, c]) => c === top)));
+  }
+  if (r.game === "never") {
+    const guilty = entries.filter(([, v]) => v === 1);
+    return reveal(s, Object.fromEntries(guilty.map(([id]) => [id, guilty.length === 1 ? 2 : 1])));
+  }
+  if (r.game === "split") {
+    const a = entries.filter(([, v]) => v === 0), b = entries.filter(([, v]) => v === 1);
+    if (!a.length || !b.length) return reveal(s, {});
+    const losers = a.length === b.length ? entries : a.length < b.length ? a : b;
+    return reveal(s, Object.fromEntries(losers.map(([id]) => [id, a.length === b.length ? 1 : 2])));
+  }
+}
+
+function reveal(s, sips) {
+  const total = { ...sips };
+  const mate = s.round.game === "kings" && s.kings.mate;
+  if (mate && sips[mate.from]) total[mate.to] = (total[mate.to] || 0) + sips[mate.from];
+  for (const id in total) {
+    total[id] = Math.min(MAX_SIPS_PER_ROUND, total[id]);
+    const p = player(s, id);
+    if (p) p.sips += total[id];
+  }
+  s.round.stage = "reveal";
+  s.round.sips = total;
+  if (s.round.game === "kings" || s.round.game === "hilo") {
+    s.round.by = s.turn;
+    passTurn(s);
+  }
+}
+
+function guess(s, higher, rng) {
+  const r = s.round;
+  let next;
+  do next = card(rng); while (next.rank === r.card.rank); // never a tie to argue about
+  const ok = next.rank > r.card.rank === higher;
+  r.last = { by: s.turn, higher, from: r.card, ok };
+  r.card = next;
+  if (!ok) return reveal(s, { [s.turn]: r.pot }), true;
+  r.pot = Math.min(MAX_SIPS_PER_ROUND, r.pot + 1);
+  passTurn(s);
+  return true;
+}
+
+/* ---------- kings ---------- */
+
+function drawKings(s, rng) {
+  const r = s.round, k = s.kings, me = s.turn;
+  r.card = k.deck.pop();
+  const all = (n) => Object.fromEntries(here(s).map((p) => [p.id, n]));
+  switch (r.card.rank) {
+    case 14: reveal(s, all(1)); break;
+    case 2: case 8: case 9: r.stage = "pick"; break;
+    case 3: reveal(s, { [me]: 2 }); break;
+    case 4: r.stage = "race"; r.in = {}; break;
+    case 5: reveal(s, { [neighbour(s, me, 1)]: 1, [neighbour(s, me, -1)]: 1 }); break;
+    case 6: { const sips = all(1); delete sips[me]; reveal(s, sips); break; }
+    case 7: reveal(s, {}); break;
+    case 10: r.stage = "pick"; r.category = deal(s, "categories", CATEGORIES, rng); break;
+    case 11: r.stage = "rule"; break;
+    case 12: k.queen = me; reveal(s, {}); break;
+    case 13: k.count++; reveal(s, k.count === 4 ? { [me]: 5 } : {}); break;
+  }
+  return true;
+}
+
+function pickKings(s, id) {
+  const r = s.round;
+  if (r.card.rank === 8) {
+    if (id === s.turn) return false;
+    s.kings.mate = { from: s.turn, to: id };
+    r.picked = id;
+    reveal(s, {});
+    return true;
+  }
+  if (r.card.rank === 2 && id === s.turn) return false;
+  r.picked = id;
+  reveal(s, { [id]: 2 });
+  return true;
+}
+
+/* ---------- helpers ---------- */
+
+function neighbour(s, id, step) {
+  const ps = s.players;
+  let i = ps.findIndex((p) => p.id === id);
+  for (let k = 0; k < ps.length; k++) {
+    i = (i + step + ps.length) % ps.length;
+    if (ps[i].connected) return ps[i].id;
+  }
+  return id;
+}
+const passTurn = (s) => { s.turn = neighbour(s, s.turn, 1); };
+const range = (n) => [...Array(n).keys()];
+const int = (rng, n) => Math.floor(rng() * n);
+const card = (rng) => ({ rank: 2 + int(rng, 13), suit: SUITS[int(rng, 4)] });
+
+function shuffle(a, rng) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = int(rng, i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Works through a whole list in random order before repeating anything.
+function deal(s, key, list, rng) {
+  if (!s.bags[key]?.length) s.bags[key] = shuffle(range(list.length), rng);
+  return list[s.bags[key].pop()] ?? list[0];
+}
+
+/* ---------- what one phone is allowed to see ---------- */
+
+export function viewFor(s, pid) {
+  const r = s.round;
+  let round = null;
+  if (r) {
+    const { in: given, ...rest } = r;
+    round = { ...rest };
+    if (given) {
+      round.answered = Object.keys(given);
+      round.mine = given[pid] ?? null;
+      if (r.stage === "reveal") round.given = given;
+    }
+  }
+  return {
+    code: s.code, you: pid, hostId: s.hostId, mode: s.mode, n: s.n, turn: s.turn,
+    players: s.players.map(({ token, ...p }) => p),
+    round,
+    kings: s.kings && { left: s.kings.deck.length, count: s.kings.count, mate: s.kings.mate, queen: s.kings.queen, rules: s.kings.rules },
+  };
+}

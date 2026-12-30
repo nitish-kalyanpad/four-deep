@@ -1,0 +1,217 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRoom, join, act, viewFor, setConnected, removePlayer, GAMES } from "../js/engine.js";
+import { MAX_SIPS_PER_ROUND, MAX_PLAYERS } from "../js/config.js";
+
+function seeded(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const token = (i) => "token-000" + i;
+function table(n = 4) {
+  const s = createRoom("ABCD");
+  for (let i = 0; i < n; i++) join(s, { token: token(i), name: "P" + i, drink: "pint" });
+  return { s, ids: s.players.map((p) => p.id) };
+}
+const send = (s, id, type, extra = {}, rng) => act(s, id, { type, n: s.n, stage: s.round?.stage, ...extra }, rng);
+const sips = (s) => s.players.map((p) => p.sips);
+function drawRank(s, rank) {
+  const i = s.kings.deck.findIndex((c) => c.rank === rank);
+  s.kings.deck.push(...s.kings.deck.splice(i, 1));
+  const by = s.turn;
+  assert.ok(send(s, by, "draw"));
+  return by;
+}
+
+test("joining: seats, duplicate names, full table, reclaiming a dropped seat", () => {
+  const { s, ids } = table(4);
+  assert.equal(s.hostId, ids[0]);
+  assert.equal(join(s, { token: "another-one", name: "p1" }).error, "taken");
+  assert.equal(join(s, { token: token(1), name: "whatever" }).id, ids[1]);
+  setConnected(s, ids[1], false);
+  assert.equal(join(s, { token: "another-one", name: "p1" }).id, ids[1]);
+  assert.equal(join(s, { token: "long-enough", name: "   " }).error, "name");
+  for (let i = 4; i < MAX_PLAYERS; i++) join(s, { token: token(i), name: "P" + i });
+  assert.equal(join(s, { token: "one-too-many", name: "Zed" }).error, "full");
+  assert.equal(new Set(s.players.map((p) => p.color)).size, MAX_PLAYERS);
+});
+
+test("the host's own seat cannot be claimed by name", () => {
+  const { s, ids } = table(2);
+  setConnected(s, ids[0], false);
+  assert.equal(join(s, { token: "impostor-1", name: "P0" }).error, "taken");
+});
+
+test("only the host picks games, and not alone", () => {
+  const { s, ids } = table(2);
+  assert.equal(act(s, ids[1], { type: "game", game: "likely" }), false);
+  setConnected(s, ids[1], false);
+  assert.equal(act(s, ids[0], { type: "game", game: "likely" }), false);
+});
+
+test("most likely: top vote-getter drinks their votes, and votes stay secret until then", () => {
+  const { s, ids } = table();
+  act(s, ids[0], { type: "game", game: "likely" });
+  send(s, ids[0], "vote", { id: ids[2] });
+  assert.equal(send(s, ids[0], "vote", { id: ids[1] }), false);
+  const v = viewFor(s, ids[1]);
+  assert.deepEqual(v.round.answered, [ids[0]]);
+  assert.equal(v.round.given, undefined);
+  assert.equal(v.round.mine, null);
+  assert.ok(!JSON.stringify(v).includes("token"));
+  send(s, ids[1], "vote", { id: ids[2] });
+  send(s, ids[2], "vote", { id: ids[0] });
+  send(s, ids[3], "vote", { id: ids[2] });
+  assert.equal(s.round.stage, "reveal");
+  assert.deepEqual(sips(s), [0, 0, 3, 0]);
+});
+
+test("never: a lone wolf drinks double", () => {
+  const { s, ids } = table();
+  act(s, ids[0], { type: "game", game: "never" });
+  ids.forEach((id, i) => send(s, id, "answer", { value: i === 1 ? 1 : 0 }));
+  assert.deepEqual(sips(s), [0, 2, 0, 0]);
+});
+
+test("split: minority drinks, a tie costs everyone, agreement is free", () => {
+  for (const [answers, want] of [[[0, 0, 0, 1], [0, 0, 0, 2]], [[0, 0, 1, 1], [1, 1, 1, 1]], [[1, 1, 1, 1], [0, 0, 0, 0]]]) {
+    const { s, ids } = table();
+    act(s, ids[0], { type: "game", game: "split" });
+    ids.forEach((id, i) => send(s, id, "answer", { value: answers[i] }));
+    assert.deepEqual(sips(s), want);
+  }
+});
+
+test("quick draw: slowest drinks 2, false starts drink 3", () => {
+  const { s, ids } = table();
+  act(s, ids[0], { type: "game", game: "draw" });
+  ids.forEach((id) => send(s, id, "ready"));
+  assert.equal(s.round.stage, "armed");
+  assert.equal(send(s, ids[0], "tap", { ms: NaN }), false);
+  send(s, ids[0], "tap", { ms: 250 });
+  send(s, ids[1], "tap", { early: true });
+  send(s, ids[2], "tap", { ms: 400 });
+  send(s, ids[3], "tap", { ms: 300 });
+  assert.deepEqual(sips(s), [0, 3, 2, 0]);
+});
+
+test("higher or lower: the pot grows, passes on, and lands on whoever is wrong", () => {
+  const { s, ids } = table();
+  act(s, ids[0], { type: "game", game: "hilo" });
+  s.round.card = { rank: 2, suit: "S" };
+  assert.equal(send(s, ids[1], "guess", { higher: true }), false);
+  send(s, ids[0], "guess", { higher: true });
+  assert.equal(s.round.pot, 2);
+  assert.equal(s.turn, ids[1]);
+  s.round.card = { rank: 14, suit: "S" };
+  send(s, ids[1], "guess", { higher: true });
+  assert.equal(s.round.stage, "reveal");
+  assert.deepEqual(sips(s), [0, 2, 0, 0]);
+  assert.equal(s.turn, ids[2]);
+});
+
+test("kings: mates drink together, the fourth king empties the cup and ends the deck", () => {
+  const { s, ids } = table();
+  act(s, ids[0], { type: "game", game: "kings" });
+  drawRank(s, 8);
+  assert.equal(send(s, ids[0], "pick", { id: ids[0] }), false);
+  send(s, ids[0], "pick", { id: ids[3] });
+  send(s, ids[2], "next");
+  drawRank(s, 2);
+  send(s, ids[1], "pick", { id: ids[0] });
+  assert.deepEqual(sips(s), [2, 0, 0, 2]);
+  for (let i = 0; i < 4; i++) { send(s, ids[0], "next"); drawRank(s, 13); }
+  assert.equal(s.kings.count, 4);
+  assert.equal(Math.max(...Object.values(s.round.sips)), 5);
+  send(s, ids[0], "next");
+  assert.equal(s.kings.count, 0);
+  assert.equal(s.kings.deck.length, 52);
+  assert.ok(!("deck" in viewFor(s, ids[1]).kings));
+});
+
+test("kings: neighbours, floor race and house rules", () => {
+  const { s, ids } = table();
+  act(s, ids[0], { type: "game", game: "kings" });
+  drawRank(s, 5);
+  assert.deepEqual(sips(s), [0, 1, 0, 1]);
+  send(s, ids[0], "next");
+  drawRank(s, 4);
+  ids.forEach((id, i) => send(s, id, "tap", { ms: 100 * (i + 1) }));
+  assert.deepEqual(sips(s), [0, 1, 0, 3]);
+  send(s, ids[0], "next");
+  const by = drawRank(s, 11);
+  assert.equal(send(s, by, "rule", { text: "   " }), false);
+  send(s, by, "rule", { text: "No  first names" });
+  assert.equal(s.kings.rules[0].text, "No first names");
+});
+
+test("a dropped phone never holds up the table", () => {
+  const { s, ids } = table();
+  act(s, ids[0], { type: "game", game: "never" });
+  ids.slice(0, 3).forEach((id) => send(s, id, "answer", { value: 0 }));
+  assert.equal(s.round.stage, "vote");
+  setConnected(s, ids[3], false);
+  assert.equal(s.round.stage, "reveal");
+});
+
+test("a second Next press for the same round does nothing", () => {
+  const { s, ids } = table();
+  act(s, ids[0], { type: "game", game: "never" });
+  ids.forEach((id) => send(s, id, "answer", { value: 0 }));
+  const n = s.n;
+  assert.ok(act(s, ids[0], { type: "next", n }));
+  assert.equal(act(s, ids[1], { type: "next", n }), false);
+});
+
+test("removing the player whose turn it is moves play along", () => {
+  for (const rank of [null, 2, 11]) {
+    const { s, ids } = table();
+    act(s, ids[0], { type: "game", game: "kings" });
+    s.turn = ids[1];
+    if (rank) drawRank(s, rank);
+    assert.ok(removePlayer(s, ids[1]));
+    assert.ok(s.players.some((p) => p.id === s.turn));
+    assert.equal(s.round.stage, rank ? "reveal" : "draw");
+  }
+});
+
+test("thousands of random moves: nothing sticks, throws or over-pours", () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    const rng = seeded(seed);
+    const { s, ids } = table(2 + (seed % 4));
+    const seen = new Set();
+    let last = 0, stuck = 0;
+    act(s, ids[0], { type: "game", game: GAMES[seed % GAMES.length] }, rng);
+    for (let i = 0; i < 1500; i++) {
+      const before = JSON.stringify(s);
+      const pid = s.players[Math.floor(rng() * s.players.length)].id;
+      const other = s.players[Math.floor(rng() * s.players.length)].id;
+      if (rng() < 0.03 && pid !== s.hostId) setConnected(s, pid, !s.players.find((p) => p.id === pid).connected, rng);
+      const r = s.round;
+      seen.add(r.game);
+      if (r.stage === "reveal") {
+        assert.ok(Object.values(r.sips).every((x) => x > 0 && x <= MAX_SIPS_PER_ROUND));
+        send(s, pid, "next", {}, rng);
+      } else {
+        send(s, pid, "vote", { id: other }, rng);
+        send(s, pid, "answer", { value: rng() < 0.5 ? 0 : 1 }, rng);
+        send(s, pid, "ready", {}, rng);
+        send(s, pid, "tap", rng() < 0.1 ? { early: true, ms: 9 } : { ms: rng() * 900 }, rng);
+        send(s, pid, "guess", { higher: rng() < 0.5 }, rng);
+        send(s, pid, "draw", {}, rng);
+        send(s, pid, "pick", { id: other }, rng);
+        send(s, pid, "rule", { text: "Rule" }, rng);
+        if (rng() < 0.05) send(s, s.hostId, "skip", {}, rng);
+      }
+      stuck = JSON.stringify(s) === before ? stuck + 1 : 0;
+      assert.ok(stuck < 120, `stuck in ${r.game}/${r.stage}`);
+      last = s.n;
+    }
+    assert.ok(last > 50, `only ${last} rounds`);
+    assert.ok(seen.has("water"));
+  }
+});
