@@ -245,6 +245,11 @@ test("the facts: 500, evenly split, complete and all different", () => {
   assert.ok(content.SYNC.every(([q, o]) => q && new Set(o).size === 4));
 });
 
+test("no nudity in any prompt", () => {
+  const all = JSON.stringify([content, FACTS]);
+  assert.equal(all.match(/\b(naked|nud(e|ity)|skinny.dipping|topless|undress\w*|underwear|breasts?|in the act)\b/i), null);
+});
+
 test("spot the lie: the answer stays hidden until everyone has guessed, then the fooled pay", () => {
   const { s, ids } = table(3);
   act(s, ids[0], { type: "game", game: "fib" });

@@ -318,7 +318,7 @@ L | Real tequila comes with a worm in the bottle | That's some mezcals, and it's
 L | A strong coffee will sober you up | It makes you a wide-awake drunk
 L | A shot of brandy warms you up when you're freezing | You feel warm because you're losing heat faster
 L | Beer before wine gives you a milder hangover than wine before beer | Scientists got volunteers drunk to check. No difference
-L | The champagne coupe was modelled on Marie Antoinette's breast | The glass was around before she was
+L | Champagne was invented by a monk called Dom Pérignon | Fizzy wine was around before him, and he tried to get rid of the bubbles
 L | Sake is a spirit, like vodka | It's brewed, more like beer
 L | "Vodka" is the Russian word for fire | It means something like "little water"
 L | Whisky keeps getting better in the bottle | It stops ageing once it leaves the barrel
@@ -395,7 +395,7 @@ L | Pterodactyls were dinosaurs | They were flying reptiles. Close cousins
 L | "Ring a Ring o' Roses" is about the plague | Nobody said so until the 20th century
 L | Scottish clan tartans go back to the Middle Ages | Mostly they were sorted out in the 1800s
 L | The tower that holds Big Ben is officially called St Stephen's Tower | It's the Elizabeth Tower
-L | Ancient Greek Olympians competed in white robes | They competed naked
+L | Winners at the ancient Olympics were given gold medals | They got a wreath of olive leaves
 L | Bagpipes were invented in Scotland | The ancient world had them long before
 L | Dr Guillotin was killed by the guillotine | He died of natural causes. He didn't invent it, either
 L | In the book, the monster is called Frankenstein | That's his maker. The monster never gets a name
