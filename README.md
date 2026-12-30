@@ -1,6 +1,6 @@
 # Four Deep
 
-Six drinking games for four phones and one table. One person opens a table, everyone else scans the code, and all the phones play together. No app, no accounts, no server to run.
+Party games for two to six people, with drinks or without. One person opens a table, everyone else scans the code, and all the phones play together. No app, no accounts, no server to run.
 
 | Game | How you end up drinking |
 | --- | --- |
@@ -9,11 +9,22 @@ Six drinking games for four phones and one table. One person opens a table, ever
 | Would you rather | The smaller side drinks 2. A tie costs everyone 1 |
 | Quick draw | Slowest thumb drinks 2. Going early costs 3 |
 | Higher or lower | The pot grows with every right answer. Wrong drinks it |
+| Think alike | Pick the same answer as someone else. Loners drink |
+| Truth or dare | Answer it, do it, or drink 2 |
 | Kings | A full deck with mates, house rules, a question master and the fourth king's cup |
 
 **House mix** shuffles everything except Kings. A water round comes up after every 12 rounds, and no round hands out more than 5 sips. Anyone can play alcohol-free.
 
-It's built for four, works with two, and has room for six.
+## Two to six players
+
+There's nothing to set. The rules follow however many people have joined, and people can join or leave mid-game.
+
+- **Two:** being the only one no longer costs double, *Would you rather* and *Think alike* become "do we agree?", and Kings skips choices with only one answer.
+- **Five or six:** the second slowest in *Quick draw* drinks 1 as well.
+
+## With drinks or without
+
+The host chooses in the lobby. **No drinks** plays every game for points, the lowest score wins, and the water round becomes a scoreboard. In both modes anyone who loses a round can do a dare instead. Back out of the dare and you pay up after all.
 
 ## Put it online with GitHub Pages
 
@@ -35,7 +46,7 @@ GitHub Pages only serves files, so one phone runs the game: the one that opened 
 
 ## Make it yours
 
-- `js/content.js` has every question and category. Edit freely.
+- `js/content.js` has every question, dare and category. Edit freely.
 - `js/config.js` has the player limit, sips per glass, the cap per round and how often water comes up.
 - `js/engine.js` has the rules, `js/ui.js` the screens, `js/net.js` the connections.
 

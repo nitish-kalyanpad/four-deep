@@ -167,16 +167,16 @@ function drawBar(v) {
   const key = v.you + v.players.map((p) => p.id + p.name + p.drink).join();
   if (key !== barKey) { barKey = key; bar.innerHTML = v.players.map((p) => ui.seat(v, p)).join(""); }
   const r = v.mode && v.round;
-  const turnBased = r && ["guess", "draw", "pick", "rule"].includes(r.stage);
+  const turnBased = r && ["guess", "draw", "pick", "rule", "choose", "perform"].includes(r.stage);
   for (const p of v.players) {
     const el = $(`[data-seat="${p.id}"]`, bar);
     $(".glass", el).style.setProperty("--drop", ui.drop(p) + "px");
-    $(".sips", el).textContent = p.connected ? `${p.sips} sip${p.sips === 1 ? "" : "s"}` : "away";
+    $(".sips", el).textContent = p.connected ? ui.tally(v, p.sips) : "away";
     el.classList.toggle("away", !p.connected);
     el.classList.toggle("turn", !!turnBased && v.turn === p.id);
     el.classList.toggle("done", !!r && r.stage !== "reveal" && !!r.answered?.includes(p.id));
-    el.classList.toggle("drinking", !!r && r.stage === "reveal" && !!r.sips[p.id]);
-    if (p.id === v.you) el.setAttribute("aria-label", `Your glass, ${p.sips} sips. Tap to log one more.`);
+    el.classList.toggle("drinking", !!r && r.stage === "reveal" && !!r.sips[p.id] && (r.dares?.[p.id]?.state ?? "bottled") === "bottled");
+    if (p.id === v.you) el.setAttribute("aria-label", `Your glass, ${ui.tally(v, p.sips)}. Tap to log one more.`);
   }
 }
 
@@ -263,7 +263,16 @@ const does = {
   pick: (d) => game.act(here({ type: "pick", id: d.id })),
   next: () => game.act(here({ type: "next" })),
   skip: () => game.act(here({ type: "skip" })),
-  sip: () => { game.act({ type: "sip" }); toast("One more sip logged. ", () => game?.act({ type: "unsip" })); },
+  sip: () => { game.act({ type: "sip" }); toast(`One more ${view.stakes === "points" ? "point" : "sip"} logged. `, () => game?.act({ type: "unsip" })); },
+  choose: (d) => game.act(here({ type: "choose", what: d.what })),
+  performed: (d) => game.act(here({ type: "performed", done: d.done === "1" })),
+  dare: () => game.act(here({ type: "dare" })),
+  dared: (d) => game.act(here({ type: "dared", done: d.done === "1" })),
+  async stakes(d) {
+    if (d.stakes === view.stakes) return;
+    if (view.players.some((p) => p.sips) && !(await ask("Switch? Everyone's tally goes back to zero.", "Switch"))) return;
+    game?.act({ type: "stakes", stakes: d.stakes });
+  },
   async kick(d) {
     const p = view.players.find((q) => q.id === d.id);
     if (p && (await ask(`Remove ${p.name} from the table?`, "Remove"))) game?.act({ type: "kick", id: d.id });
@@ -272,7 +281,7 @@ const does = {
     if (view.mode !== "kings" || (await ask("Change game? This deck of Kings will be cleared.", "Change game"))) game?.act({ type: "lobby" });
   },
   async leave() {
-    if (!(await ask(game.host ? "Close the table? The game ends for everyone." : "Leave the table? Your sips go with you.", game.host ? "Close table" : "Leave"))) return;
+    if (!(await ask(game.host ? "Close the table? The game ends for everyone." : "Leave the table?", game.host ? "Close table" : "Leave"))) return;
     game?.leave();
     goHome();
   },

@@ -1,18 +1,20 @@
 // The rules. No DOM and no network in here: the host's browser feeds in
 // actions, and every phone gets its own view with the secrets taken out.
 
-import { LIKELY, NEVER, SPLIT, CATEGORIES } from "./content.js";
+import { LIKELY, NEVER, SPLIT, CATEGORIES, DARES, TRUTHS, SYNC } from "./content.js";
 import { MAX_PLAYERS, MIN_PLAYERS, MAX_SIPS_PER_ROUND, WATER_EVERY } from "./config.js";
 
 export const DRINKS = ["pint", "wine", "tumbler", "soft"];
-export const GAMES = ["shuffle", "kings", "likely", "never", "split", "draw", "hilo"];
-const SHUFFLED = ["likely", "never", "split", "draw", "hilo"];
+export const GAMES = ["shuffle", "kings", "likely", "never", "split", "sync", "truth", "draw", "hilo"];
+export const STAKES = ["drinks", "points"]; // points is the no-drinks version
+const SHUFFLED = GAMES.filter((g) => g !== "shuffle" && g !== "kings");
+const TURN_STAGES = ["guess", "draw", "pick", "rule", "choose", "perform"];
 const SUITS = ["S", "H", "D", "C"];
 const TIMEOUT_MS = 3000;
 
 // Which submissions each stage waits for before it can move on by itself.
 const COLLECTS = {
-  vote: { likely: "vote", never: "answer", split: "answer" },
+  vote: { likely: "vote", never: "answer", split: "answer", sync: "answer" },
   ready: { draw: "ready" },
   armed: { draw: "tap" },
   race: { kings: "tap" },
@@ -20,7 +22,7 @@ const COLLECTS = {
 
 export function createRoom(code) {
   return {
-    code, players: [], nextId: 1, hostId: null, mode: null, n: 0, sinceWater: 0,
+    code, stakes: "drinks", players: [], nextId: 1, hostId: null, mode: null, n: 0, sinceWater: 0,
     turn: null, lastGame: null, round: null, kings: null, bags: {},
   };
 }
@@ -70,7 +72,7 @@ export function setConnected(s, id, connected, rng = Math.random) {
 export function removePlayer(s, id, rng = Math.random) {
   if (!player(s, id) || id === s.hostId) return false;
   if (s.turn === id) {
-    if (s.round && ["guess", "draw", "pick", "rule"].includes(s.round.stage)) skip(s, rng);
+    if (s.round && TURN_STAGES.includes(s.round.stage)) skip(s, rng);
     if (s.turn === id) passTurn(s);
   }
   s.players = s.players.filter((p) => p.id !== id);
@@ -102,6 +104,12 @@ export function act(s, pid, a, rng = Math.random) {
       s.kings = null;
       startRound(s, rng);
       return true;
+    case "stakes":
+      // Sips and points don't add up, so switching starts the tally again.
+      if (pid !== s.hostId || s.mode || !STAKES.includes(a.stakes) || a.stakes === s.stakes) return false;
+      s.stakes = a.stakes;
+      s.players.forEach((p) => { p.sips = 0; });
+      return true;
     case "lobby":
       if (pid !== s.hostId || !s.mode) return false;
       s.mode = null; s.round = null; s.kings = null;
@@ -114,13 +122,30 @@ export function act(s, pid, a, rng = Math.random) {
   if (!r || a.n !== s.n || (a.stage && a.stage !== r.stage)) return false;
 
   if (a.type === "next") {
-    if (r.stage !== "reveal") return false;
+    if (r.stage !== "reveal" || daring(s).length) return false;
     startRound(s, rng);
     return true;
   }
+  // Losers can swap what they owe for a dare, or change their mind and pay up.
+  if (a.type === "dare") {
+    if (r.stage !== "reveal" || r.game === "truth" || !r.sips[pid] || r.dares?.[pid]) return false;
+    (r.dares ??= {})[pid] = { text: deal(s, "dares", DARES, rng), state: "doing" };
+    me.sips = Math.max(0, me.sips - r.sips[pid]);
+    return true;
+  }
+  if (a.type === "dared") {
+    const d = r.dares?.[pid];
+    if (d?.state !== "doing" || typeof a.done !== "boolean") return false;
+    d.state = a.done ? "done" : "bottled";
+    if (!a.done) me.sips += r.sips[pid];
+    return true;
+  }
   if (a.type === "skip") {
-    if (pid !== s.hostId || r.stage === "reveal") return false;
-    skip(s, rng);
+    if (pid !== s.hostId) return false;
+    if (r.stage === "reveal") {
+      if (!daring(s).length) return false;
+      startRound(s, rng);
+    } else skip(s, rng);
     return true;
   }
 
@@ -129,7 +154,7 @@ export function act(s, pid, a, rng = Math.random) {
     if (a.type !== wanted || pid in r.in) return false;
     let v = true;
     if (wanted === "vote") { if (!player(s, a.id)) return false; v = a.id; }
-    if (wanted === "answer") { if (a.value !== 0 && a.value !== 1) return false; v = a.value; }
+    if (wanted === "answer") { if (!Number.isInteger(a.value) || a.value < 0 || a.value >= (r.options?.length ?? 2)) return false; v = a.value; }
     if (wanted === "tap") {
       if (r.stage === "armed" && a.early === true) v = -1;
       else if (Number.isFinite(a.ms) && a.ms >= 0) v = Math.min(TIMEOUT_MS, Math.round(a.ms));
@@ -144,6 +169,17 @@ export function act(s, pid, a, rng = Math.random) {
   if (r.stage === "guess" && a.type === "guess" && typeof a.higher === "boolean") return guess(s, a.higher, rng);
   if (r.stage === "draw" && a.type === "draw") return drawKings(s, rng);
   if (r.stage === "pick" && a.type === "pick" && player(s, a.id)) return pickKings(s, a.id);
+  if (r.stage === "choose" && a.type === "choose" && (a.what === "truth" || a.what === "dare")) {
+    r.what = a.what;
+    r.prompt = a.what === "truth" ? deal(s, "truths", TRUTHS, rng) : deal(s, "dares", DARES, rng);
+    r.stage = "perform";
+    return true;
+  }
+  if (r.stage === "perform" && a.type === "performed" && typeof a.done === "boolean") {
+    r.done = a.done;
+    reveal(s, a.done ? {} : { [pid]: 2 });
+    return true;
+  }
   if (r.stage === "rule" && a.type === "rule") {
     const text = String(a.text ?? "").replace(/\s+/g, " ").trim().slice(0, 70);
     if (!text) return false;
@@ -161,7 +197,7 @@ function startRound(s, rng) {
   s.n++;
   if (s.sinceWater >= WATER_EVERY) {
     s.sinceWater = 0;
-    s.round = { game: "water", stage: "reveal", sips: {} };
+    s.round = { game: s.stakes === "points" ? "scores" : "water", stage: "reveal", sips: {} };
     return;
   }
   s.sinceWater++;
@@ -176,6 +212,11 @@ function startRound(s, rng) {
   if (game === "likely") s.round = { game, stage: "vote", prompt: deal(s, "likely", LIKELY, rng), in: {} };
   if (game === "never") s.round = { game, stage: "vote", prompt: deal(s, "never", NEVER, rng), in: {} };
   if (game === "split") s.round = { game, stage: "vote", options: deal(s, "split", SPLIT, rng), in: {} };
+  if (game === "sync") {
+    const [prompt, options] = deal(s, "sync", SYNC, rng);
+    s.round = { game, stage: "vote", prompt, options, in: {} };
+  }
+  if (game === "truth") s.round = { game, stage: "choose" };
   if (game === "draw") s.round = { game, stage: "ready", in: {} };
   if (game === "hilo") s.round = { game, stage: "guess", card: card(rng), pot: 1, last: null };
   if (game === "kings") {
@@ -198,7 +239,7 @@ function settle(s, rng) {
 function skip(s, rng) {
   const r = s.round;
   if (COLLECTS[r.stage]?.[r.game]) return finish(s, rng);
-  if (r.stage === "guess" || r.stage === "draw") return passTurn(s);
+  if (["guess", "draw", "choose"].includes(r.stage)) return passTurn(s);
   reveal(s, {});
 }
 
@@ -219,6 +260,11 @@ function finish(s, rng) {
     const worst = Math.max(...timed.map(([, ms]) => ms));
     // Alone among the false starters still means you were slowest, but you did it right.
     if (timed.length > 1) for (const [id, ms] of timed) if (ms === worst) sips[id] = 2;
+    // With five or six playing, second slowest isn't safe either.
+    if (timed.length > 4) {
+      const next = Math.max(...timed.map(([, ms]) => ms).filter((ms) => ms < worst));
+      for (const [id, ms] of timed) if (ms === next) sips[id] = 1;
+    }
     return reveal(s, sips);
   }
   if (r.game === "likely") {
@@ -229,7 +275,11 @@ function finish(s, rng) {
   }
   if (r.game === "never") {
     const guilty = entries.filter(([, v]) => v === 1);
-    return reveal(s, Object.fromEntries(guilty.map(([id]) => [id, guilty.length === 1 ? 2 : 1])));
+    return reveal(s, Object.fromEntries(guilty.map(([id]) => [id, alone(guilty, entries)])));
+  }
+  if (r.game === "sync") {
+    const loners = entries.filter(([id, v]) => !entries.some(([other, w]) => other !== id && w === v));
+    return reveal(s, entries.length < 2 ? {} : Object.fromEntries(loners.map(([id]) => [id, alone(loners, entries)])));
   }
   if (r.game === "split") {
     const a = entries.filter(([, v]) => v === 0), b = entries.filter(([, v]) => v === 1);
@@ -238,6 +288,13 @@ function finish(s, rng) {
     return reveal(s, Object.fromEntries(losers.map(([id]) => [id, a.length === b.length ? 1 : 2])));
   }
 }
+
+// Being the only one costs double, except between two people, where one of you
+// always is.
+const alone = (losers, everyone) => (losers.length === 1 && everyone.length > 2 ? 2 : 1);
+
+// Players part-way through a dare. Everyone waits for them.
+const daring = (s) => here(s).filter((p) => s.round.dares?.[p.id]?.state === "doing");
 
 function reveal(s, sips) {
   const total = { ...sips };
@@ -250,7 +307,7 @@ function reveal(s, sips) {
   }
   s.round.stage = "reveal";
   s.round.sips = total;
-  if (s.round.game === "kings" || s.round.game === "hilo") {
+  if (["kings", "hilo", "truth"].includes(s.round.game)) {
     s.round.by = s.turn;
     passTurn(s);
   }
@@ -280,7 +337,8 @@ function drawKings(s, rng) {
     case 2: case 8: case 9: r.stage = "pick"; break;
     case 3: reveal(s, { [me]: 2 }); break;
     case 4: r.stage = "race"; r.in = {}; break;
-    case 5: reveal(s, { [neighbour(s, me, 1)]: 1, [neighbour(s, me, -1)]: 1 }); break;
+    case 5: // with two players both neighbours are the same person
+      reveal(s, { [neighbour(s, me, 1)]: 1, [neighbour(s, me, -1)]: 1 }); break;
     case 6: { const sips = all(1); delete sips[me]; reveal(s, sips); break; }
     case 7: reveal(s, {}); break;
     case 10: r.stage = "pick"; r.category = deal(s, "categories", CATEGORIES, rng); break;
@@ -288,6 +346,9 @@ function drawKings(s, rng) {
     case 12: k.queen = me; reveal(s, {}); break;
     case 13: k.count++; reveal(s, k.count === 4 ? { [me]: 5 } : {}); break;
   }
+  // Two players: there is only one person to choose, so don't ask.
+  const others = s.players.filter((p) => p.id !== me);
+  if (r.stage === "pick" && (r.card.rank === 2 || r.card.rank === 8) && others.length === 1) pickKings(s, others[0].id);
   return true;
 }
 
@@ -351,7 +412,7 @@ export function viewFor(s, pid) {
     }
   }
   return {
-    code: s.code, you: pid, hostId: s.hostId, mode: s.mode, n: s.n, turn: s.turn,
+    code: s.code, stakes: s.stakes ?? "drinks", you: pid, hostId: s.hostId, mode: s.mode, n: s.n, turn: s.turn,
     players: s.players.map(({ token, ...p }) => p),
     round,
     kings: s.kings && { left: s.kings.deck.length, count: s.kings.count, mate: s.kings.mate, queen: s.kings.queen, rules: s.kings.rules },

@@ -1,6 +1,6 @@
 // Turns one player's view of the game into markup. Pure functions, no state.
 
-import { SIPS_PER_GLASS } from "./config.js";
+import { SIPS_PER_GLASS, MAX_PLAYERS } from "./config.js";
 
 /* ---------- escaping by default ---------- */
 
@@ -14,34 +14,59 @@ export const h = (parts, ...vals) => new Raw(parts.reduce((out, p, i) => out + p
 
 export const NAMES = {
   shuffle: "House mix", kings: "Kings", likely: "Most likely to", never: "Never have I ever",
-  split: "Would you rather", draw: "Quick draw", hilo: "Higher or lower", water: "Water round",
+  split: "Would you rather", sync: "Think alike", truth: "Truth or dare", draw: "Quick draw", hilo: "Higher or lower", water: "Water round", scores: "Scores so far",
 };
-const BLURBS = {
-  shuffle: "A bit of everything except Kings",
-  kings: "Draw a card, do what it says, fear the fourth king",
-  likely: "Vote in secret. The winner drinks their votes",
-  never: "Own up on your phone. The guilty drink",
-  split: "Pick a side. The smaller side drinks",
-  draw: "Slowest thumb drinks",
-  hilo: "Call the next card before the pot finds you",
+// How each game describes itself, for the number of people actually playing.
+const blurbs = (v, w) => {
+  const two = v.players.length === 2;
+  return {
+    shuffle: "A bit of everything except Kings",
+    kings: "Draw a card, do what it says, fear the fourth king",
+    likely: two ? `Agree who it is and they ${w.pay}. Disagree and you both do` : `Vote in secret. The winner ${w.pays} for every vote`,
+    never: `Own up on your phone. The guilty ${w.pay}`,
+    split: two ? `Pick a side. Disagree and you both ${w.pay}` : `Pick a side. The smaller side ${w.pays}`,
+    sync: two ? `Pick the same answer, or you both ${w.pay}` : `Match someone else's answer, or ${w.pay}`,
+    truth: `Answer it, do it, or ${w.owe(2)}`,
+    draw: v.players.length > 4 ? `The two slowest thumbs ${w.pay}` : `The slowest thumb ${w.pays}`,
+    hilo: "Call the next card before the pot finds you",
+  };
 };
+
+// The same rules in two vocabularies: sips, or points for a night without drinks.
+const WORDS = {
+  drinks: {
+    unit: "sip", pay: "drink", pays: "drinks",
+    owe: (n) => `drink ${n}`, owes: (n) => `drinks ${n}`,
+    shout: (n) => `Drink ${n}`, none: "Nobody drinks", also: "Also drinking: ", who: "Drinking: ",
+  },
+  points: {
+    unit: "point", pay: "take points", pays: "takes points",
+    owe: (n) => `take ${count(n, "point")}`, owes: (n) => `takes ${count(n, "point")}`,
+    shout: (n) => `+${count(n, "point")}`, none: "No points", also: "Also scoring: ", who: "Scoring: ",
+  },
+};
+const words = (v) => WORDS[v.stakes] ?? WORDS.drinks;
+
 export const DRINK_NAMES = { pint: "Beer", wine: "Wine", tumbler: "Mixer", soft: "Alcohol-free" };
 export const COLORS = ["#F5B02E", "#FF6A4D", "#5BB9F2", "#FF97BD", "#C5DB3F", "#BDA4FF"];
 
-const KINGS = {
-  14: ["Cheers", "Everyone clinks and takes a sip."],
-  2: ["You", "Choose who drinks 2."],
-  3: ["Me", "Whoever drew it drinks 2."],
-  4: ["Floor", "Last to hit the floor drinks 2."],
-  5: ["Neighbours", "The people either side drink 1."],
-  6: ["All but one", "Everyone except the drawer drinks 1."],
-  7: ["Heaven", "Nobody drinks. Look pleased about it."],
-  8: ["Mate", "Choose a mate. When you drink a card, so do they."],
-  9: ["Rhyme", "Say a word, then go round the table rhyming with it. Tap whoever gets stuck: they drink 2."],
-  10: ["Category", "Go round the table naming one each. Tap whoever gets stuck: they drink 2."],
-  11: ["House rule", "Make a rule. Break it and you log a sip."],
-  12: ["Question master", "Answer any question they ask and you log a sip. Lasts until the next queen."],
-  13: ["King", "The first three kings fill the cup. The fourth drinks it."],
+const kingsCard = (v, w) => {
+  const two = v.players.length === 2;
+  return {
+    14: ["Cheers", w === WORDS.points ? "High fives all round. Everyone takes 1 point." : "Everyone clinks and takes a sip."],
+    2: ["You", two ? `The other player ${w.owes(2)}.` : `Choose who ${w.owes(2)}.`],
+    3: ["Me", `Whoever drew it ${w.owes(2)}.`],
+    4: ["Floor", `Last to hit the floor ${w.owes(2)}.`],
+    5: two ? ["Neighbour", `The other player ${w.owes(1)}.`] : ["Neighbours", `The people either side ${w.owe(1)}.`],
+    6: ["All but one", `Everyone except the drawer ${w.owes(1)}.`],
+    7: ["Heaven", `${w.none}. Look pleased about it.`],
+    8: ["Mate", `Choose a mate. When a card makes you ${w.pay}, they do too.`],
+    9: ["Rhyme", `Say a word, then take turns rhyming with it. Tap whoever gets stuck: they ${w.owe(2)}.`],
+    10: ["Category", `Take turns naming one each. Tap whoever gets stuck: they ${w.owe(2)}.`],
+    11: ["House rule", `Make a rule. Break it and you log a ${w.unit}.`],
+    12: ["Question master", ""],
+    13: ["King", ""],
+  };
 };
 const SUIT = { S: "♠\uFE0E", H: "♥\uFE0E", D: "♦\uFE0E", C: "♣\uFE0E" };
 const SUIT_WORD = { S: "spades", H: "hearts", D: "diamonds", C: "clubs" };
@@ -85,7 +110,7 @@ export function home({ code, name, drink, error, busy, reopen }) {
   return h`<section class="home">
     <h1 class="wordmark">Four<br>Deep</h1>
     <div class="shelf" aria-hidden="true">${Object.keys(GLASS).map((d, i) => glass({ drink: d, color: i, sips: [0, 3, 5, 2][i] }))}</div>
-    <p class="lede">Six drinking games for one table and a phone each.</p>
+    <p class="lede">Party games for two to six people and a phone each. With drinks or without.</p>
     <form id="enter" novalidate>
       ${error && h`<p class="error" role="alert">${error}</p>`}
       <label class="field"><span>Your name</span>
@@ -102,7 +127,7 @@ export function home({ code, name, drink, error, busy, reopen }) {
           <input name="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"></label>
           <button class="line" name="go" value="join">Join</button></div>`}
     </form>
-    <p class="fine">For people old enough to drink where they are. Alcohol-free plays exactly the same.</p>
+    <p class="fine">Only drink if you're old enough where you are. The host can also switch to No drinks and play for points.</p>
   </section>`;
 }
 
@@ -112,6 +137,7 @@ export const top = (v) => h`<span class="mini">Four Deep</span>
   <button class="code" data-act="share" aria-label="Share table ${v.code}">${v.code}</button>
   ${v.mode && v.you === v.hostId ? h`<button class="quiet" data-act="lobby">Change game</button>` : h`<button class="quiet" data-act="leave">Leave</button>`}`;
 
+export const tally = (v, n) => (v.stakes === "points" ? `${n} pt${n === 1 ? "" : "s"}` : count(n, "sip"));
 export const seat = (v, p) => h`<${raw(p.id === v.you ? "button" : "div")} class="seat" data-seat="${p.id}" ${p.id === v.you ? h`data-act="sip"` : ""}>
   ${glass(p)}<span class="who">${p.id === v.you ? "You" : p.name}</span><span class="sips"></span></${raw(p.id === v.you ? "button" : "div")}>`;
 function raw(s) { return new Raw(s); }
@@ -120,17 +146,22 @@ function raw(s) { return new Raw(s); }
 
 export function lobby(v, { qr, link }) {
   const host = v.you === v.hostId, alone = v.players.filter((p) => p.connected).length < 2;
+  const w = words(v), about = blurbs(v, w), seats = v.players.length, room = MAX_PLAYERS - seats;
   return h`<section class="lobby">
     <div class="invite"><div>
       <p>Table code</p><h1 class="bigcode">${v.code}</h1>
       <button class="line" data-act="share">Send the link</button></div>
       <figure>${raw(qr)}<figcaption>Scan to sit down</figcaption></figure></div>
-    ${host && h`<ul class="guests">${v.players.filter((p) => p.id !== v.you).map((p) => h`<li>${p.name}${!p.connected && " (away)"} <button class="quiet" data-act="kick" data-id="${p.id}" aria-label="Remove ${p.name}">Remove</button></li>`)}</ul>`}
+    <p class="count"><b>${seats === 1 ? "Just you so far" : `${seats} playing`}</b> ${room ? `Room for ${room} more, even once you've started.` : "The table is full."}</p>
     ${host && h`<p class="fine">Your phone is running this table. Keep the game on screen, or everyone pauses.</p>`}
+    ${host ? h`<div class="stakes" role="group" aria-label="What are you playing for?">${[["drinks", "With drinks", "Losers sip or do a dare"], ["points", "No drinks", "Losers take points or do a dare"]].map(([k, t, d]) =>
+        h`<button data-act="stakes" data-stakes="${k}" aria-pressed="${v.stakes === k ? "true" : "false"}"><b>${t}</b><span>${d}</span></button>`)}</div>`
+      : h`<p class="say">${v.stakes === "points" ? "No drinks tonight. Losers take points or do a dare, and the lowest score wins." : "Playing with drinks. Losers sip or do a dare."}</p>`}
     <h2>${host ? (alone ? "Waiting for someone to join" : "Pick a game") : `${name(v, v.hostId)} is picking a game`}</h2>
-    <ul class="menu">${Object.keys(BLURBS).map((g) => h`<li>${host
-      ? h`<button class="game" data-act="game" data-game="${g}" ${alone ? h`disabled` : ""}><b>${NAMES[g]}</b><span>${BLURBS[g]}</span></button>`
-      : h`<div class="game"><b>${NAMES[g]}</b><span>${BLURBS[g]}</span></div>`}</li>`)}</ul>
+    <ul class="menu">${Object.keys(about).map((g) => h`<li>${host
+      ? h`<button class="game" data-act="game" data-game="${g}" ${alone ? h`disabled` : ""}><b>${NAMES[g]}</b><span>${about[g]}</span></button>`
+      : h`<div class="game"><b>${NAMES[g]}</b><span>${about[g]}</span></div>`}</li>`)}</ul>
+    ${host && h`<ul class="guests">${v.players.filter((p) => p.id !== v.you).map((p) => h`<li>${p.name}${!p.connected && " (away)"} <button class="quiet" data-act="kick" data-id="${p.id}" aria-label="Remove ${p.name}">Remove</button></li>`)}</ul>`}
   </section>`;
 }
 
@@ -139,6 +170,7 @@ export function lobby(v, { qr, link }) {
 export function round(v) {
   const r = v.round;
   if (r.stage === "reveal") return result(v);
+  const w = words(v);
   const mine = r.mine !== null && r.mine !== undefined;
   const myTurn = v.turn === v.you, turn = name(v, v.turn);
   const title = h`<p class="kicker">${NAMES[r.game]}</p>`;
@@ -148,13 +180,14 @@ export function round(v) {
     if (r.game === "likely") return h`<section>${title}${question(r)}<div class="picks">${v.players.map((p) => pick(v, p, "vote"))}</div></section>`;
     if (r.game === "never") return h`<section>${title}${question(r)}<div class="pair">
       <button class="slab a" data-act="answer" data-value="1">I have</button><button class="slab b" data-act="answer" data-value="0">Never</button></div></section>`;
+    if (r.game === "sync") return h`<section>${title}${question(r)}<div class="picks">${r.options.map((o, i) => h`<button class="slab tone${i}" data-act="answer" data-value="${i}">${o}</button>`)}</div></section>`;
     return h`<section>${title}<h1 class="sr">Would you rather</h1><div class="versus">
       <button class="slab a" data-act="answer" data-value="0">${r.options[0]}</button><em>or</em>
       <button class="slab b" data-act="answer" data-value="1">${r.options[1]}</button></div></section>`;
   }
 
   if (r.stage === "ready") return h`<section>${title}<h1>Thumbs up</h1>
-    <p class="say">When the screen says TAP, tap. Slowest drinks 2. Jump early and it's 3.</p>
+    <p class="say">When the screen says TAP, tap. Slowest ${w.owes(2)}${v.players.length > 4 ? ", second slowest 1" : ""}. Jump early and it's 3.</p>
     ${mine ? waiting(v) : h`<button class="big" data-act="ready">I'm ready</button>`}</section>`;
 
   if (r.stage === "armed" || r.stage === "race") return mine
@@ -162,17 +195,25 @@ export function round(v) {
     : h`<section class="fill">${title}<button class="pad" data-pad="${r.stage}" data-delay="${r.stage === "armed" ? r.delay : 900}"><span>${r.stage === "armed" ? "Wait" : "Get low"}</span></button></section>`;
 
   if (r.stage === "guess") return h`<section>${title}
-    <div class="table">${card(r.card, "deal")}<div class="pot"><b>${r.pot}</b><span>${r.pot === 1 ? "sip" : "sips"} in the pot</span></div></div>
-    <p class="say">${r.last ? `${name(v, r.last.by)} said ${r.last.higher ? "higher" : "lower"}, and got away with it.` : "Aces are high. Wrong drinks the pot."}</p>
+    <div class="table">${card(r.card, "deal")}<div class="pot"><b>${r.pot}</b><span>${w.unit}${r.pot === 1 ? "" : "s"} in the pot</span></div></div>
+    <p class="say">${r.last ? `${name(v, r.last.by)} said ${r.last.higher ? "higher" : "lower"}, and got away with it.` : `Aces are high. Guess wrong and you ${w === WORDS.points ? "take" : "drink"} the pot.`}</p>
     ${myTurn ? h`<h1>Your call</h1><div class="pair"><button class="slab a" data-act="guess" data-higher="1">Higher</button><button class="slab b" data-act="guess">Lower</button></div>`
       : h`<h1>${turn} to call</h1>${hurry(v)}`}</section>`;
+
+  if (r.stage === "choose") return h`<section>${title}
+    <h1>${myTurn ? "Pick your poison" : `${turn} is choosing`}</h1>
+    ${myTurn ? h`<div class="pair"><button class="slab a" data-act="choose" data-what="truth">Truth</button><button class="slab b" data-act="choose" data-what="dare">Dare</button></div>` : hurry(v)}</section>`;
+  if (r.stage === "perform") return h`<section>${title}
+    <p class="say">${r.what === "truth" ? (myTurn ? "Tell the table the truth:" : `${turn} has to answer:`) : (myTurn ? "Your dare:" : `${turn}'s dare:`)}</p>
+    <h1 class="q">${r.prompt}</h1>
+    ${myTurn ? h`<button class="big" data-act="performed" data-done="1">${r.what === "truth" ? "Answered" : "Did it"}</button><button class="line" data-act="performed">No chance, I'll ${w.owe(2)}</button>` : hurry(v)}</section>`;
 
   // Kings from here on.
   if (r.stage === "draw") return h`<section>${title}
     <h1>${myTurn ? "Your draw" : `${turn} to draw`}</h1>
     ${myTurn ? h`<button class="deck" data-act="draw"><span>Tap to draw</span></button>` : h`<div class="deck still"></div>${hurry(v)}`}
     ${house(v)}</section>`;
-  const [what, how] = KINGS[r.card.rank];
+  const [what, how] = kingsCard(v, w)[r.card.rank];
   if (r.stage === "pick") return h`<section>${title}${cardhead(r, what)}
     ${r.category && h`<p class="category">${r.category}</p>`}<p class="say">${how}</p>
     ${myTurn ? h`<div class="picks">${v.players.filter((p) => p.id !== v.you || r.card.rank > 8).map((p) => pick(v, p, "pick"))}</div>`
@@ -184,6 +225,7 @@ export function round(v) {
 
 const question = (r) => r.game === "split"
   ? h`<h1 class="q">${r.options[0]}, or ${lower(r.options[1])}?</h1>`
+  : r.game === "sync" ? h`<h1 class="q">${r.prompt}?</h1>`
   : h`<h1 class="q">${r.game === "likely" ? "Who's most likely to " : "Never have I ever "}${r.prompt}${r.game === "likely" ? "?" : ""}</h1>`;
 const lower = (s) => s[0].toLowerCase() + s.slice(1);
 const pick = (v, p, act) => h`<button class="pick" style="--ink:${COLORS[p.color % COLORS.length]}" data-act="${act}" data-id="${p.id}">${p.id === v.you ? "Me" : p.name}</button>`;
@@ -197,8 +239,8 @@ function waiting(v) {
 const hurry = (v) => v.you === v.hostId && v.turn !== v.you && h`<button class="quiet" data-act="skip">Skip ${name(v, v.turn)}</button>`;
 
 function house(v) {
-  const k = v.kings, out = [];
-  if (k.mate) out.push(h`<li><b>Mates</b>When ${lowerYou(v, k.mate.from)} ${k.mate.from === v.you ? "drink" : "drinks"} a card, ${lowerYou(v, k.mate.to)} ${k.mate.to === v.you ? "do" : "does"} too</li>`);
+  const k = v.kings, w = words(v), out = [];
+  if (k.mate) out.push(h`<li><b>Mates</b>When a card makes ${lowerYou(v, k.mate.from)} ${w.pay}, ${lowerYou(v, k.mate.to)} ${k.mate.to === v.you ? "do" : "does"} too</li>`);
   if (k.queen) out.push(h`<li><b>Question master</b>${k.queen === v.you ? "You. Ask away" : `${name(v, k.queen)}. Don't answer them`}</li>`);
   for (const r of k.rules) out.push(h`<li><b>${r.by}'s rule</b>${r.text}</li>`);
   return h`<p class="cups" role="img" aria-label="${count(k.count, "king")} drawn">${[1, 2, 3, 4].map((i) => h`<span class="${i <= k.count ? "on" : ""}">K</span>`)}<small>${count(k.left, "card")} left</small></p>
@@ -207,31 +249,50 @@ function house(v) {
 const lowerYou = (v, id) => (id === v.you ? "you" : name(v, id));
 
 function result(v) {
-  const r = v.round, mine = r.sips[v.you] ?? 0;
+  const r = v.round, w = words(v), mine = r.sips[v.you] ?? 0, dares = r.dares ?? {}, dare = dares[v.you];
+  if (r.game === "scores") return scores(v);
   if (r.game === "water") return h`<section class="outcome"><p class="kicker">Water round</p>
     <h1 class="shout">Drink<br>water</h1><p class="say">A proper gulp, all of you. This one doesn't count.</p>${next("Done")}</section>`;
 
   const others = Object.entries(r.sips).filter(([id]) => id !== v.you && who(v, id));
-  const drinkers = others.map(([id, n]) => `${name(v, id)} ${n}`);
+  const drinkers = others.filter(([id]) => !dares[id] || dares[id].state === "bottled").map(([id, n]) => `${name(v, id)} ${n}`);
+  const daring = v.players.filter((p) => p.connected && dares[p.id]?.state === "doing");
   const nobody = !mine && !others.length;
   return h`<section class="outcome ${mine ? "hit" : ""}"><p class="kicker">${NAMES[r.game]}</p>
     ${r.game === "kings" && kingsWhy(v)}
-    <h1 class="shout">${mine ? h`Drink ${mine}` : nobody ? "Nobody drinks" : "You're safe"}</h1>
-    ${drinkers.length > 0 && h`<p class="also">${mine ? "Also drinking: " : "Drinking: "}${listing(drinkers)}</p>`}
+    <h1 class="shout">${dare?.state === "doing" ? "Dare!" : dare?.state === "done" ? "You're off the hook" : mine ? w.shout(mine) : nobody ? w.none : "You're safe"}</h1>
+    ${dare?.state === "doing" ? h`<p class="dare">${dare.text}</p><button class="big" data-act="dared" data-done="1">Did it</button><button class="line" data-act="dared">No chance, I'll ${w.owe(mine)}</button>`
+      : mine && !dare && r.game !== "truth" ? h`<button class="line" data-act="dare">Do a dare instead</button>` : ""}
+${others.filter(([id]) => dares[id]?.state === "doing").map(([id]) => h`<p class="also">${name(v, id)}'s dare: ${dares[id].text}</p>`)}
+    ${[["done", "did the dare"], ["bottled", "backed out of a dare"]].map(([state, text]) => {
+      const ids = others.filter(([id]) => dares[id]?.state === state).map(([id]) => name(v, id));
+      return ids.length > 0 && h`<p class="say">${listing(ids)} ${text}</p>`;
+    })}
+    ${drinkers.length > 0 && h`<p class="also">${mine && (!dare || dare.state === "bottled") ? w.also : w.who}${listing(drinkers)}</p>`}
     ${why(v)}
-    ${next(r.game === "kings" ? (v.kings.count === 4 || !v.kings.left ? "Shuffle a new deck" : v.turn === v.you ? "Your turn to draw" : `On to ${name(v, v.turn)}`) : "Next round")}
+    ${daring.length ? (dare?.state === "doing" ? "" : h`<p class="wait">Waiting for ${listing(daring.map((p) => p.name))} to do it</p>${v.you === v.hostId && h`<button class="quiet" data-act="skip">Move on</button>`}`)
+      : next(r.game === "kings" ? (v.kings.count === 4 || !v.kings.left ? "Shuffle a new deck" : v.turn === v.you ? "Your turn to draw" : `On to ${name(v, v.turn)}`) : "Next round")}
     ${r.game === "kings" && house(v)}</section>`;
+}
+// Stands in for the water round when nobody is drinking.
+function scores(v) {
+  const order = [...v.players].sort((a, b) => a.sips - b.sips), best = order[0].sips;
+  const winners = order.filter((p) => p.sips === best).map((p) => p.id);
+  return h`<section class="outcome"><p class="kicker">Scores so far</p>
+    <h1 class="shout">${winners.length === v.players.length ? "All level" : winners.length > 1 ? "A tie on top" : `${name(v, winners[0])} ${winners[0] === v.you ? "lead" : "leads"}`}</h1>
+    <p class="say">Lowest score wins.</p>
+    <dl class="tally">${order.map((p) => h`<div><dt>${name(v, p.id)}</dt><dd>${count(p.sips, "point")}</dd></div>`)}</dl>${next("Keep playing")}</section>`;
 }
 const next = (label) => h`<button class="big" data-act="next">${label}</button>`;
 
 function kingsWhy(v) {
-  const r = v.round;
+  const r = v.round, w = words(v);
   if (!r.card) return "";
-  const [what, how] = KINGS[r.card.rank], by = name(v, r.by);
+  const [what, how] = kingsCard(v, w)[r.card.rank], by = name(v, r.by);
   const text =
     r.card.rank === 13 ? (v.kings.count === 4 ? `Fourth king. ${by} ${r.by === v.you ? "empty" : "empties"} the cup.` : `King number ${v.kings.count}. The cup gets fuller.`)
-    : r.card.rank === 12 ? (r.by === v.you ? "You're the question master. Anyone who answers you logs a sip." : `${by} is the question master. Answer them and you log a sip.`)
-    : r.card.rank === 8 && r.picked ? `${by} picked ${lowerYou(v, r.picked)}. From now on, when ${lowerYou(v, r.by)} ${r.by === v.you ? "drink" : "drinks"} a card, ${lowerYou(v, r.picked)} ${r.picked === v.you ? "do" : "does"} too.`
+    : r.card.rank === 12 ? (r.by === v.you ? `You're the question master. Anyone who answers you logs a ${w.unit}, until the next queen.` : `${by} is the question master. Answer them and you log a ${w.unit}, until the next queen.`)
+    : r.card.rank === 8 && r.picked ? `${by} picked ${lowerYou(v, r.picked)}. From now on, when a card makes ${lowerYou(v, r.by)} ${w.pay}, ${lowerYou(v, r.picked)} ${r.picked === v.you ? "do" : "does"} too.`
     : r.card.rank === 11 && v.kings.rules.length ? `New rule: ${v.kings.rules.at(-1).text}`
     : r.card.rank === 9 || r.card.rank === 10 ? (r.picked ? `${name(v, r.picked)} got stuck.` : "Skipped.")
     : how;
@@ -247,6 +308,8 @@ function why(v) {
   }
   if (r.game === "never") return h`${question(r)}<dl class="tally">
     <div><dt>Have</dt><dd>${names(v, voters(1)) || "Nobody, apparently"}</dd></div><div><dt>Never</dt><dd>${names(v, voters(0)) || "Nobody"}</dd></div></dl>`;
+  if (r.game === "truth") return h`<p class="say">${r.done === undefined ? "Skipped." : r.what === "truth" ? (r.done ? `${name(v, r.by)} answered. Believe it or don't.` : `${name(v, r.by)} wouldn't say.`) : r.done ? `${name(v, r.by)} did the dare.` : `${name(v, r.by)} backed out.`}</p>`;
+  if (r.game === "sync") return h`${question(r)}<dl class="tally">${r.options.map((o, i) => [o, voters(i)]).filter(([, x]) => x.length).map(([o, x]) => h`<div><dt>${o}</dt><dd>${names(v, x)}</dd></div>`)}</dl>`;
   if (r.game === "split") return h`<dl class="tally">${r.options.map((o, i) => h`<div><dt>${o}</dt><dd>${names(v, voters(i)) || "Nobody"}</dd></div>`)}</dl>`;
   if (r.game === "draw" || r.stage === "race" || (r.game === "kings" && r.given)) {
     const rows = Object.entries(g).filter(([id]) => who(v, id)).sort((a, b) => (a[1] < 0) - (b[1] < 0) || a[1] - b[1]);
