@@ -356,6 +356,26 @@ async function stayAwake() {
 }
 document.addEventListener("visibilitychange", stayAwake);
 
+/* ---------- keep up to date ---------- */
+
+// Phones hang on to old copies of a page for a long time. Ask which version is
+// current and reload if it isn't this one, but never in the middle of a round
+// or while somebody is typing. Seats and tables survive a reload.
+const VERSION = $("meta[name=version]")?.content;
+async function update() {
+  try {
+    const latest = (await (await fetch("version.txt?" + Date.now(), { cache: "no-store" })).text()).trim();
+    if (!/^\w{6,20}$/.test(latest) || latest === VERSION || tab.get("updated") === latest) return;
+    if (view?.mode || form.busy || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
+    const page = await (await fetch(location.pathname + location.search, { cache: "reload" })).text();
+    if (!page.includes(latest)) return; // still being published: next time
+    tab.set("updated", latest); // once is enough, even if it doesn't take
+    location.reload();
+  } catch { /* offline: carry on with what we have */ }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") update(); });
+update();
+
 /* ---------- start, or pick up where this tab left off ---------- */
 
 const seat = tab.get("seat"), linked = codeInLink();

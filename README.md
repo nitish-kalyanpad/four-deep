@@ -12,7 +12,7 @@ Party games for two to six people, with drinks or without. One person opens a ta
 | Quick draw | Slowest thumb drinks 2. Going early costs 3 |
 | Higher or lower | The pot grows with every right answer. Wrong drinks it |
 | Think alike | Pick the same answer as someone else. Loners drink |
-| Truth or dare | Answer it, do it, or drink 2 |
+| Truth or dare | Mostly Bollywood, with some Hollywood. Answer it, do it, or drink 2 |
 | Kings | A full deck with mates, house rules, a question master and the fourth king's cup |
 
 **House mix** shuffles everything except Kings. A water round comes up after every 12 rounds, and no round hands out more than 5 sips. Anyone can play alcohol-free.
@@ -56,6 +56,8 @@ GitHub Pages only serves files, so one phone runs the game: the one that opened 
 - `js/content.js` has every question, dare and category, and `js/facts.js` has the 500 claims, and `js/liar.js` has the pairs for Find the liar. Edit freely.
 - `js/config.js` has the player limit, sips per glass, the cap per round and how often water comes up.
 - `js/engine.js` has the rules, `js/ui.js` the screens, `js/net.js` the connections.
+
+After changing anything, run `node stamp.mjs` before you push. It renames the version so phones with an old copy update themselves. Without it the change still goes live, but some phones may take a while to notice.
 
 ## Run it on your computer
 

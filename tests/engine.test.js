@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { createRoom, join, act, botMove, viewFor, setConnected, removePlayer, GAMES } from "../js/engine.js";
 import { FACTS } from "../js/facts.js";
 import { PAIRS } from "../js/liar.js";
+import { stamped } from "../stamp.mjs";
+import { readFileSync } from "node:fs";
 import * as content from "../js/content.js";
 import * as ui from "../js/ui.js";
 import { MAX_SIPS_PER_ROUND, MAX_PLAYERS } from "../js/config.js";
@@ -361,6 +363,26 @@ test("find the liar: needs three, and is called off if the liar leaves", () => {
     send(s, ids[0], "next");
     assert.equal(s.mode, null);
   }
+});
+
+test("truth or dare is mostly Bollywood, whichever you pick, and starts with it", () => {
+  for (const what of ["truth", "dare"]) {
+    const { s, ids } = table(3), got = [], kind = what.toUpperCase() + "S";
+    act(s, ids[0], { type: "game", game: "truth" });
+    for (let i = 0; got.length < 20 && i < 200; i++) {
+      if (s.round.stage === "choose") { send(s, s.turn, "choose", { what }); got.push(s.round.prompt); send(s, s.turn, "performed", { done: true }); }
+      else if (s.round.stage === "reveal") send(s, ids[0], "next");
+      else s.players.forEach((p) => send(s, p.id, "ready"));
+    }
+    const count = (list) => got.filter((p) => list.includes(p)).length;
+    assert.ok(content["BOLLYWOOD_" + kind].includes(got[0]));
+    assert.deepEqual([got.length, count(content["BOLLYWOOD_" + kind]), count(content["HOLLYWOOD_" + kind])], [20, 12, 4]);
+    assert.equal(new Set(got).size, 20);
+  }
+});
+
+test("the version is stamped: run `node stamp.mjs` if this fails", () => {
+  for (const [file, text] of Object.entries(stamped())) assert.equal(readFileSync(new URL("../" + file, import.meta.url), "utf8"), text, file);
 });
 
 test("two players: no double for being the only one, and no pointless choices in kings", () => {

@@ -1,7 +1,7 @@
 // The rules. No DOM and no network in here: the host's browser feeds in
 // actions, and every phone gets its own view with the secrets taken out.
 
-import { LIKELY, NEVER, SPLIT, CATEGORIES, RULES, DARES, TRUTHS, SYNC } from "./content.js";
+import { LIKELY, NEVER, SPLIT, CATEGORIES, RULES, DARES, TRUTHS, SYNC, BOLLYWOOD_TRUTHS, BOLLYWOOD_DARES, HOLLYWOOD_TRUTHS, HOLLYWOOD_DARES } from "./content.js";
 import { FACTS } from "./facts.js";
 import { PAIRS } from "./liar.js";
 import { MAX_PLAYERS, PRETEND_PLAYERS, MAX_SIPS_PER_ROUND, WATER_EVERY } from "./config.js";
@@ -13,6 +13,13 @@ const SHUFFLED = GAMES.filter((g) => g !== "shuffle" && g !== "kings");
 const TURN_STAGES = ["guess", "draw", "pick", "rule", "choose", "perform"];
 const SUITS = ["S", "H", "D", "C"];
 export const NEEDS_THREE = ["liar"]; // no use to two people
+// What Truth or dare asks, in turn: Bollywood three times in five, first one included.
+const FILM_MIX = ["bollywood", "bollywood", "hollywood", "bollywood", "general"];
+const PROMPTS = {
+  truth: { bollywood: BOLLYWOOD_TRUTHS, hollywood: HOLLYWOOD_TRUTHS, general: TRUTHS },
+  dare: { bollywood: BOLLYWOOD_DARES, hollywood: HOLLYWOOD_DARES, general: DARES },
+};
+const ALL_DARES = [...DARES, ...BOLLYWOOD_DARES, ...HOLLYWOOD_DARES];
 const TIMEOUT_MS = 3000;
 
 // Which submissions each stage waits for before it can move on by itself.
@@ -204,7 +211,7 @@ export function act(s, pid, a, rng = Math.random) {
   // Losers can swap what they owe for a dare, or change their mind and pay up.
   if (a.type === "dare") {
     if (r.stage !== "reveal" || r.game === "truth" || !r.sips[pid] || r.dares?.[pid]) return false;
-    (r.dares ??= {})[pid] = { text: deal(s, "dares", DARES, rng), state: "doing" };
+    (r.dares ??= {})[pid] = { text: deal(s, "dares", ALL_DARES, rng), state: "doing" };
     me.sips = Math.max(0, me.sips - r.sips[pid]);
     return true;
   }
@@ -246,7 +253,9 @@ export function act(s, pid, a, rng = Math.random) {
   if (r.stage === "pick" && a.type === "pick" && player(s, a.id)) return pickKings(s, a.id);
   if (r.stage === "choose" && a.type === "choose" && (a.what === "truth" || a.what === "dare")) {
     r.what = a.what;
-    r.prompt = a.what === "truth" ? deal(s, "truths", TRUTHS, rng) : deal(s, "dares", DARES, rng);
+    s.asked ??= { truth: 0, dare: 0 }; // counted apart, so always picking one still gets the full mix
+    const about = FILM_MIX[s.asked[a.what]++ % FILM_MIX.length];
+    r.prompt = deal(s, `${about} ${a.what} `, PROMPTS[a.what][about], rng);
     r.stage = "perform";
     return true;
   }

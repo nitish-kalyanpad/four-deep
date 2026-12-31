@@ -28,7 +28,7 @@ const blurbs = (v, w) => {
     never: two ? `Own up on your phone. The guilty ${w.pay}` : "Own up in secret, then work out who did it",
     split: two ? `Pick a side. Disagree and you both ${w.pay}` : `Pick a side. The smaller side ${w.pays}`,
     sync: two ? `Pick the same answer, or you both ${w.pay}` : `Match someone else's answer, or ${w.pay}`,
-    truth: `Answer it, do it, or ${w.owe(2)}`,
+    truth: `Bollywood gossip and dares. Answer, do it, or ${w.owe(2)}`,
     draw: v.players.length > 4 ? `The two slowest thumbs ${w.pay}` : `The slowest thumb ${w.pays}`,
     hilo: "Call the next card before the pot finds you",
   };
