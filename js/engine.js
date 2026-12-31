@@ -4,6 +4,7 @@
 import { LIKELY, NEVER, SPLIT, CATEGORIES, RULES, DARES, TRUTHS, SYNC, BOLLYWOOD_TRUTHS, BOLLYWOOD_DARES, HOLLYWOOD_TRUTHS, HOLLYWOOD_DARES } from "./content.js";
 import { FACTS } from "./facts.js";
 import { FILMI } from "./filmi.js";
+import { FILMI_SPICY } from "./filmispicy.js";
 import { PAIRS } from "./liar.js";
 import { SPICY_TRUTHS, SPICY_DARES, SPICY_BOLLYWOOD_TRUTHS, SPICY_BOLLYWOOD_DARES } from "./spicy.js";
 import { MAX_PLAYERS, PRETEND_PLAYERS, MAX_SIPS_PER_ROUND, WATER_EVERY } from "./config.js";
@@ -28,6 +29,9 @@ const SPICY = {
   truth: { bollywood: SPICY_BOLLYWOOD_TRUTHS, general: SPICY_TRUTHS },
   dare: { bollywood: SPICY_BOLLYWOOD_DARES, general: SPICY_DARES },
 };
+// Spot the lie is Bollywood four times in five, and half of that is 18+ unless
+// it came up in House mix.
+const FIB_MIX = ["rude", "film", "rude", "film", "general"];
 const ALL_DARES = [...DARES, ...BOLLYWOOD_DARES, ...HOLLYWOOD_DARES];
 const TIMEOUT_MS = 3000;
 
@@ -325,9 +329,11 @@ function startRound(s, rng) {
   if (!player(s, s.turn)?.connected) passTurn(s);
 
   if (game === "fib") {
-    // Every other claim is a Bollywood one, first included.
-    s.fibs = (s.fibs ?? 0) + 1;
-    const { claim, story, lie } = s.fibs % 2 ? deal(s, "filmi", FILMI, rng) : deal(s, "facts", FACTS, rng);
+    s.fibs ??= 0;
+    const about = FIB_MIX[s.fibs++ % FIB_MIX.length];
+    const { claim, story, lie } = about === "general" ? deal(s, "facts", FACTS, rng)
+      : about === "rude" && s.mode === "fib" ? deal(s, "rude filmi", FILMI_SPICY, rng)
+      : deal(s, "filmi", FILMI, rng);
     s.round = { game, stage: "vote", claim, secret: { story, lie }, in: {} };
   }
   if (game === "liar") {

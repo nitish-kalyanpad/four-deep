@@ -263,7 +263,7 @@ main.addEventListener("keydown", (e) => { if (e.target.closest("[data-pad]") && 
 const here = (a) => ({ n: view.n, stage: view.round?.stage, ...a });
 const does = {
   async game(d) {
-    if (d.game === "truth" && !(await ask("This one's 18+ and very rude. Is everyone at the table an adult who wants to play it?", "Yes, start"))) return;
+    if (["truth", "fib"].includes(d.game) && !(await ask("This one's 18+ and very rude. Is everyone at the table an adult who wants to play it?", "Yes, start"))) return;
     game?.act({ type: "game", game: d.game });
   },
   vote: (d) => game.act(here({ type: "vote", id: d.id })),

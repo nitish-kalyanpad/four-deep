@@ -21,7 +21,7 @@ const blurbs = (v, w) => {
   const two = v.players.length === 2;
   return {
     shuffle: "A bit of everything except Kings",
-    fib: `600 ridiculous claims, lots of Bollywood. Half are true. Get fooled and ${w.pay}`,
+    fib: `18+. 700 claims, mostly Bollywood, plenty of them rude. Half are true. Get fooled and ${w.pay}`,
     liar: "You all share a secret, except one of you. Talk, then vote",
     kings: "Draw a card, do what it says, fear the fourth king",
     likely: two ? `Agree who it is and they ${w.pay}. Disagree and you both do` : `Vote in secret. The winner ${w.pays} for every vote`,

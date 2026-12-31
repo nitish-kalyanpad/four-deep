@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createRoom, join, act, botMove, viewFor, setConnected, removePlayer, GAMES } from "../js/engine.js";
 import { FACTS } from "../js/facts.js";
 import { FILMI } from "../js/filmi.js";
+import { FILMI_SPICY } from "../js/filmispicy.js";
 import { PAIRS } from "../js/liar.js";
 import * as spicy from "../js/spicy.js";
 import { stamped } from "../stamp.mjs";
@@ -275,14 +276,15 @@ test("think alike: loners pay, at every table size", () => {
   assert.equal(send(s, ids[0], "answer", { value: 4 }), false);
 });
 
-test("the claims: 500 general and 100 Bollywood, evenly split, complete and all different", () => {
+test("the claims: 500 general, 100 Bollywood and 100 rude Bollywood, evenly split, complete and all different", () => {
   assert.equal(FACTS.length, 500);
   assert.equal(FILMI.length, 100);
-  const all = [...FACTS, ...FILMI], lies = FACTS.filter((f) => f.lie).length;
+  assert.equal(FILMI_SPICY.length, 100);
+  const all = [...FACTS, ...FILMI, ...FILMI_SPICY], lies = FACTS.filter((f) => f.lie).length;
   assert.ok(lies >= 240 && lies <= 260, `${lies} lies`);
-  assert.equal(FILMI.filter((f) => f.lie).length, 50);
+  for (const list of [FILMI, FILMI_SPICY]) assert.equal(list.filter((f) => f.lie).length, 50);
   assert.deepEqual(all.filter((f) => !(f.claim && f.story && f.claim.length < 125 && !/[.!]$/.test(f.story))), []);
-  assert.equal(new Set(all.map((f) => f.claim.toLowerCase())).size, 600);
+  assert.equal(new Set(all.map((f) => f.claim.toLowerCase())).size, 700);
   for (const [name, list] of Object.entries(content)) assert.equal(new Set(list.map(String)).size, list.length, name);
   assert.ok(content.SYNC.every(([q, o]) => q && new Set(o).size === 4));
 });
@@ -309,10 +311,11 @@ test("spot the lie: the answer stays hidden until everyone has guessed, then the
   assert.equal(viewFor(s, ids[1]).round.lie, lie);
 });
 
-test("facts: a fresh order each table, and every other one Bollywood, no repeats until a deck runs out", () => {
-  const seen = new Set(), openers = new Set(), filmi = new Set(FILMI.map((f) => f.claim)), used = new Set();
+test("facts: a fresh order each table, and four in five Bollywood, no repeats until a deck runs out", () => {
+  const openers = new Set(), kinds = [FILMI_SPICY, FILMI, FILMI_SPICY, FILMI, FACTS];
+  const seen = new Map(kinds.map((list) => [list, new Set()]));
   let decks = null;
-  for (let night = 0; night < 20; night++) {
+  for (let night = 0; night < 50; night++) {
     const s = createRoom("ABCD", decks && JSON.parse(JSON.stringify(decks)));
     for (let i = 0; i < 2; i++) join(s, { token: token(i), name: "P" + i });
     const ids = s.players.map((p) => p.id);
@@ -320,20 +323,19 @@ test("facts: a fresh order each table, and every other one Bollywood, no repeats
     openers.add(s.round.claim);
     for (let k = 0; k < 50; k++) {
       while (s.round.game === "water") send(s, ids[0], "next");
-      const { claim } = s.round, film = k % 2 === 0;
-      assert.equal(filmi.has(claim), film);
-      const deck = film ? used : seen;
+      const { claim } = s.round, list = kinds[k % 5], deck = seen.get(list);
+      assert.ok(list.some((f) => f.claim === claim), `round ${k} came from the wrong list`);
       assert.ok(!deck.has(claim), "repeat");
       deck.add(claim);
-      if (used.size === 100) used.clear();
+      if (list !== FACTS && deck.size === list.length) deck.clear();
       if (k === 49) break;
       ids.forEach((id) => send(s, id, "answer", { value: 0 }));
       send(s, ids[0], "next");
     }
     decks = s.bags;
   }
-  assert.equal(seen.size, 500);
-  assert.ok(openers.size > 12, `${openers.size} openers`);
+  assert.equal(seen.get(FACTS).size, 500);
+  assert.ok(openers.size > 25, `${openers.size} openers`);
   assert.deepEqual(createRoom("ABCD", { junk: "no", bad: [1, "x"] }).bags, {});
 });
 
@@ -381,6 +383,32 @@ function turnOf(s, what, guess = 0) {
   send(s, on, "performed", { done: true });
   return asked;
 }
+
+test("House mix never shows a rude claim, and still leans on Bollywood", () => {
+  const { s, ids } = table(3), got = [], rude = new Set(FILMI_SPICY.map((f) => f.claim)), film = new Set(FILMI.map((f) => f.claim));
+  act(s, ids[0], { type: "game", game: "fib" });
+  assert.ok(rude.has(s.round.claim));
+  act(s, ids[0], { type: "lobby" });
+  act(s, ids[0], { type: "game", game: "shuffle" });
+  for (let i = 0; got.length < 30 && i < 6000; i++) {
+    if (s.round.game === "fib" && s.round.stage === "vote") { got.push(s.round.claim); ids.forEach((id) => send(s, id, "answer", { value: 0 })); }
+    else if (s.round.game === "truth" && s.round.stage === "choose") turnOf(s, "truth");
+    else if (s.round.stage === "reveal") send(s, ids[0], "next");
+    else if (s.round.stage === "guess") send(s, s.turn, "guess", { higher: true });
+    else act(s, ids[0], { type: "skip", n: s.n });
+    if (s.round.game === "draw" || s.round.stage === "armed") s.players.forEach((p) => send(s, p.id, "tap", { ms: 300 }));
+  }
+  assert.equal(got.length, 30);
+  assert.deepEqual(got.filter((c) => rude.has(c)), []);
+  assert.equal(got.filter((c) => film.has(c)).length, 24);
+});
+
+test("rude claims: no nudity, nobody under age, and no lies about real stars", () => {
+  const off = /\b(naked|nud(e|ity)|topless|undress\w*|strip\w*|teen\w*|school(girl|boy)s?|child\w*|kids?|minors?)\b/i;
+  const stars = /\b(Khan|Kapoor|Kapur|Hashmi|Salman|Shah Rukh|Aamir|Deepika|Alia|Katrina|Priyanka|Ranveer|Akshay|Amitabh|Aishwarya|Hrithik|Karan|Karisma|Kareena|Kajol|Sridevi|Madhuri|Malaika|Mallika|Bipasha|Vidya|Ayushmann|John|Sunny)\b/i;
+  assert.deepEqual(FILMI_SPICY.filter((f) => off.test(f.claim + " " + f.story)).map((f) => f.claim), []);
+  assert.deepEqual(FILMI_SPICY.filter((f) => f.lie && stars.test(f.claim + " " + f.story)).map((f) => f.claim), []);
+});
 
 test("truth or dare is mostly Bollywood, 18+ when picked by name and clean in House mix", () => {
   for (const what of ["truth", "dare"]) for (const rude of [true, false]) {
