@@ -381,6 +381,11 @@ test("truth or dare is mostly Bollywood, whichever you pick, and starts with it"
   }
 });
 
+test("every Bollywood prompt is plainly about Bollywood", () => {
+  const plain = /Bollywood|Khan\b|Shah Rukh|Salman|Amitabh|Akshay|Ranveer|Deepika|Kapoor|Karan|Sridevi|Baburao|Gabbar|Geet|Bigg Boss|Hera Pheri|3 Idiots|Munna Bhai|Munni|Dil Chahta Hai|Zindagi Na|Filmfare|Indian Idol|Naatu|Mogambo|Kitne aadmi|Picture abhi/;
+  assert.deepEqual([...content.BOLLYWOOD_TRUTHS, ...content.BOLLYWOOD_DARES].filter((p) => !plain.test(p)), []);
+});
+
 test("the version is stamped: run `node stamp.mjs` if this fails", () => {
   for (const [file, text] of Object.entries(stamped())) assert.equal(readFileSync(new URL("../" + file, import.meta.url), "utf8"), text, file);
 });
