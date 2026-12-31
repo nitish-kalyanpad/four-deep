@@ -44,12 +44,12 @@ There is no build step. On a free GitHub account the repository has to be public
 
 ## How the phones talk to each other
 
-GitHub Pages only serves files, so one phone runs the game: the one that opened the table. The others connect straight to it over WebRTC. A free public service, the [PeerJS](https://peerjs.com) broker, introduces them.
+GitHub Pages only serves files, so one phone runs the game: the one that opened the table. The others try two ways to reach it at once and use whichever answers first: through a free public message relay (MQTT), which works on any network including mobile data, or directly over WebRTC, introduced by the free [PeerJS](https://peerjs.com) broker. Relay messages are encrypted with a key made from the table code. That stops casual snooping, but four letters can be guessed, so don't treat a table as private.
 
 - **The host's phone must stay on the game screen.** If it locks or switches app, everyone sees a "trying again" message until it's back. The game asks the phone not to sleep.
 - **Reloading is safe.** Guests get their seat back, and the host's phone restores the table. A guest who closed the tab can rejoin with the same name.
-- **Some Wi-Fi blocks phone-to-phone connections**, mostly in offices and hotels. Mobile data usually works.
-- **The public broker has no uptime guarantee.** To run your own, use [peerjs-server](https://github.com/peers/peerjs-server) and set `PEER_OPTIONS` in `js/config.js`.
+- **You can join while the host is away**, say sending the link round. Your phone keeps trying for two minutes and gets in when the host comes back.
+- **The public relays and broker have no uptime guarantee**, so several are used at once. To use your own, change `RELAYS` (any MQTT broker with secure WebSockets) or `PEER_OPTIONS` ([peerjs-server](https://github.com/peers/peerjs-server)) in `js/config.js`.
 
 ## Make it yours
 

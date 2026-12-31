@@ -121,13 +121,13 @@ export function home({ code, name, drink, error, busy, reopen }) {
         ${Object.entries(DRINK_NAMES).map(([d, label], i) => h`<label><input type="radio" name="drink" value="${d}" ${d === drink ? h`checked` : ""}>${glass({ drink: d, color: i })}<span>${label}</span></label>`)}
       </div></fieldset>
       ${busy ? h`<p class="busy" role="status">${busy}</p><button type="button" class="quiet" data-act="cancel">Cancel</button>`
-      : code ? h`<button class="big" name="go" value="join">Join table ${code}</button>
-        <button class="line" name="go" value="open">Open your own table</button>`
-      : h`<button class="big" name="go" value="open">Open a table</button>
-        ${reopen && h`<button class="line" type="button" data-act="reopen">Go back to table ${reopen}</button>`}
-        <div class="joinrow"><label class="field"><span>Got a table code?</span>
-          <input name="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"></label>
-          <button class="line" name="go" value="join">Join</button></div>`}
+      : h`${reopen && reopen === code && h`<button class="big" type="button" data-act="reopen">Go back to your table ${reopen}</button>`}
+        <div class="join"><label class="field"><span>${code ? "Your table code" : "Got a code?"}</span>
+          <input name="code" maxlength="200" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="ABCD" value="${code}"></label>
+          <button class="big" name="go" value="join">Join table</button></div>
+        <p class="or">or</p>
+        <button class="line" name="go" value="open">Open a new table</button>
+        ${reopen && reopen !== code && h`<button class="line" type="button" data-act="reopen">Go back to your table ${reopen}</button>`}`}
     </form>
     <p class="fine">Only drink if you're old enough where you are. The host can also switch to No drinks and play for points.</p>
   </section>`;
@@ -155,7 +155,7 @@ export function lobby(v, { qr, link }) {
       <button class="line" data-act="share">Send the link</button></div>
       <figure>${raw(qr)}<figcaption>Scan to sit down</figcaption></figure></div>
     <p class="count"><b>${seats === 1 ? "Just you so far" : `${seats} playing`}</b> ${room ? `Room for ${room} more, even once you've started.` : "The table is full."}</p>
-    ${host && h`<p class="fine">Your phone is running this table. Keep the game on screen, or everyone pauses.</p>`}
+    ${host && h`<p class="fine">Friends can scan this, tap the link, or type the code at the site. Your phone runs the table, so once you've sent the link, come back here to let them in.</p>`}
     ${host ? h`<div class="stakes" role="group" aria-label="What are you playing for?">${[["drinks", "With drinks", "Losers sip or do a dare"], ["points", "No drinks", "Losers take points or do a dare"]].map(([k, t, d]) =>
         h`<button data-act="stakes" data-stakes="${k}" aria-pressed="${v.stakes === k ? "true" : "false"}"><b>${t}</b><span>${d}</span></button>`)}</div>`
       : h`<p class="say">${v.stakes === "points" ? "No drinks tonight. Losers take points or do a dare, and the lowest score wins." : "Playing with drinks. Losers sip or do a dare."}</p>`}

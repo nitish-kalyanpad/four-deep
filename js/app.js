@@ -20,7 +20,8 @@ const device = store(localStorage); // name, drink, and any table this phone hos
 const random = (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const newCode = () => Array.from({ length: 4 }, () => LETTERS[random(LETTERS.length)]).join("");
 const newToken = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
-const cleanCode = (s) => String(s ?? "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+// People paste the whole link into the code box, so look past the # if there is one.
+const cleanCode = (s) => String(s ?? "").split("#").pop().toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 const codeInLink = () => { const c = cleanCode(location.hash); return c.length === 4 ? c : ""; };
 const linkTo = (code) => location.href.split("#")[0] + "#" + code;
 const setHash = (code) => history.replaceState(null, "", code ? "#" + code : location.pathname + location.search);
@@ -60,8 +61,7 @@ function openTable(saved = null) {
     view: (id) => engine.viewFor(state, id),
     status: (s) => {
       if (s === "clash") { clearInterval(bots); game = null; return openTable(); }
-      say(s === "open" ? "" : s === "unsupported" ? "This browser can't host a table. Try Chrome, Safari or Firefox."
-        : s === "stuck" ? "This table seems to be open in another tab."
+      say(s === "open" ? "" : s === "stuck" ? "This table seems to be open in another tab."
         : "Connecting… nobody new can join until this clears.");
     },
   }, { resuming: !!saved });
@@ -91,19 +91,22 @@ function joinTable(code, token = newToken()) {
       show(v);
     },
     status: (s) => {
-      if (!view) return;
+      if (!view) {
+        if (s !== "waiting") return;
+        form.busy = `Table ${code} hasn't answered yet. Check the code, and ask the host to go back to the game on their phone. Still trying…`;
+        return showHome();
+      }
       const host = view.players.find((p) => p.id === view.hostId)?.name;
       say(s === "open" ? "" : `Lost ${host}'s phone. Trying again… ${host} needs to keep the game on screen.`);
     },
     ended: (why) => goHome({
       missing: `There's no table ${code} open right now. Check the code, or ask the host to open the game on their phone.`,
-      unreachable: `Couldn't connect to table ${code}. Some Wi-Fi blocks phones from talking to each other, so try mobile data.`,
+      unreachable: `Couldn't get through to table ${code}. Check your internet, or switch between Wi-Fi and mobile data.`,
       full: "That table is full.",
       taken: `Someone at table ${code} is already called ${name}. Use another name.`,
       removed: "You've left the table.",
       closed: "The host closed the table. Thanks for playing.",
       replaced: "You're playing in another tab.",
-      unsupported: "This browser can't connect to other phones. Try Chrome, Safari or Firefox.",
     }[why] ?? "That didn't work. Try again.", why === "closed" || why === "replaced" ? "" : code),
   });
   game = { code, host: false, act: (a) => net.act(a), leave: () => { net.act({ type: "leave" }); setTimeout(() => net.close(), 300); }, cancel: () => net.close() };
@@ -308,6 +311,11 @@ document.addEventListener("click", (e) => {
   does[el.dataset.act]?.(el.dataset);
 });
 
+// "Done" on the keyboard after typing a name shouldn't pick a button for you.
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.name === "name") { e.preventDefault(); e.target.blur(); }
+});
+
 document.addEventListener("submit", (e) => {
   if (e.target.id === "rule") {
     e.preventDefault();
@@ -319,10 +327,9 @@ document.addEventListener("submit", (e) => {
   e.preventDefault();
   if (form.busy) return;
   const data = new FormData(e.target), typed = cleanCode(data.get("code"));
-  // Pressing return in the code box means join, whichever button is first.
-  const join = e.submitter?.value === "join" || (typed && document.activeElement?.name === "code");
+  const join = e.submitter?.value === "join";
   Object.assign(form, { name: engine.cleanName(data.get("name")), drink: data.get("drink") ?? "pint", error: "" });
-  const code = codeInLink() || typed;
+  const code = typed || codeInLink();
   if (!form.name) form.error = "Add your name so the table knows who to blame.";
   else if (join && code.length !== 4) form.error = "Table codes are four letters. The host can see theirs at the top of the screen.";
   if (form.error) {
