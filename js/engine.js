@@ -3,6 +3,7 @@
 
 import { LIKELY, NEVER, SPLIT, CATEGORIES, RULES, DARES, TRUTHS, SYNC, BOLLYWOOD_TRUTHS, BOLLYWOOD_DARES, HOLLYWOOD_TRUTHS, HOLLYWOOD_DARES } from "./content.js";
 import { FACTS } from "./facts.js";
+import { FILMI } from "./filmi.js";
 import { PAIRS } from "./liar.js";
 import { SPICY_TRUTHS, SPICY_DARES, SPICY_BOLLYWOOD_TRUTHS, SPICY_BOLLYWOOD_DARES } from "./spicy.js";
 import { MAX_PLAYERS, PRETEND_PLAYERS, MAX_SIPS_PER_ROUND, WATER_EVERY } from "./config.js";
@@ -324,7 +325,9 @@ function startRound(s, rng) {
   if (!player(s, s.turn)?.connected) passTurn(s);
 
   if (game === "fib") {
-    const { claim, story, lie } = deal(s, "facts", FACTS, rng);
+    // Every other claim is a Bollywood one, first included.
+    s.fibs = (s.fibs ?? 0) + 1;
+    const { claim, story, lie } = s.fibs % 2 ? deal(s, "filmi", FILMI, rng) : deal(s, "facts", FACTS, rng);
     s.round = { game, stage: "vote", claim, secret: { story, lie }, in: {} };
   }
   if (game === "liar") {

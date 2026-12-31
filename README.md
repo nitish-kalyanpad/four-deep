@@ -4,7 +4,7 @@ Party games for two to six people, with drinks or without. One person opens a ta
 
 | Game | How you end up drinking |
 | --- | --- |
-| Spot the lie | 500 claims, half of them true. Get fooled and drink 1, or 2 if it was only you |
+| Spot the lie | 600 claims, half of them true, and every other one about Bollywood. Get fooled and drink 1, or 2 if it was only you |
 | Find the liar | Everyone gets the same secret statement except one person, who isn't told. Talk about yours, then vote. Wrong guesses drink 1; the liar drinks for everyone who caught them, up to 3. Needs three players |
 | Most likely to | Vote in secret. Whoever gets the most votes drinks that many |
 | Never have I ever | Own up in secret, see how many have done it, then accuse someone. Wrong guesses drink 1; the guilty drink for everyone who caught them, up to 3 |
@@ -53,7 +53,7 @@ GitHub Pages only serves files, so one phone runs the game: the one that opened 
 
 ## Make it yours
 
-- `js/content.js` has every clean question, dare and category, `js/spicy.js` has the 18+ ones, and `js/facts.js` has the 500 claims, and `js/liar.js` has the pairs for Find the liar. Edit freely.
+- `js/content.js` has every clean question, dare and category, `js/spicy.js` has the 18+ ones, `js/facts.js` and `js/filmi.js` have the 600 claims, and `js/liar.js` has the pairs for Find the liar. Edit freely.
 - `js/config.js` has the player limit, sips per glass, the cap per round and how often water comes up.
 - `js/engine.js` has the rules, `js/ui.js` the screens, `js/net.js` the connections.
 

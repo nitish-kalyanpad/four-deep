@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRoom, join, act, botMove, viewFor, setConnected, removePlayer, GAMES } from "../js/engine.js";
 import { FACTS } from "../js/facts.js";
+import { FILMI } from "../js/filmi.js";
 import { PAIRS } from "../js/liar.js";
 import * as spicy from "../js/spicy.js";
 import { stamped } from "../stamp.mjs";
@@ -274,12 +275,14 @@ test("think alike: loners pay, at every table size", () => {
   assert.equal(send(s, ids[0], "answer", { value: 4 }), false);
 });
 
-test("the facts: 500, evenly split, complete and all different", () => {
+test("the claims: 500 general and 100 Bollywood, evenly split, complete and all different", () => {
   assert.equal(FACTS.length, 500);
-  const lies = FACTS.filter((f) => f.lie).length;
+  assert.equal(FILMI.length, 100);
+  const all = [...FACTS, ...FILMI], lies = FACTS.filter((f) => f.lie).length;
   assert.ok(lies >= 240 && lies <= 260, `${lies} lies`);
-  assert.ok(FACTS.every((f) => f.claim && f.story && f.claim.length < 125 && !/[.!]$/.test(f.story)));
-  assert.equal(new Set(FACTS.map((f) => f.claim.toLowerCase())).size, 500);
+  assert.equal(FILMI.filter((f) => f.lie).length, 50);
+  assert.deepEqual(all.filter((f) => !(f.claim && f.story && f.claim.length < 125 && !/[.!]$/.test(f.story))), []);
+  assert.equal(new Set(all.map((f) => f.claim.toLowerCase())).size, 600);
   for (const [name, list] of Object.entries(content)) assert.equal(new Set(list.map(String)).size, list.length, name);
   assert.ok(content.SYNC.every(([q, o]) => q && new Set(o).size === 4));
 });
@@ -287,7 +290,7 @@ test("the facts: 500, evenly split, complete and all different", () => {
 // The table asked for clean, general fun. Add words here rather than relying on memory.
 test("prompts stay clean: no nudity, romance, hangovers or toilet humour", () => {
   const off = /\b(naked|nud(e|ity)|skinny.dipping|topless|undress\w*|underwear|breasts?|in the act|kiss\w*|ex|exes|crush|crushes|fancied|flirt\w*|situationship|sex\w*|seduce|aphrodisiac|hangovers?|hungover|drunk-\w+|twerk|farts?|farting|pee|peed|poos?|wee|weeing|urine|bums?|toilet trip|vagina\w*)\b/i;
-  const all = [...Object.values(content).flat(9), ...FACTS.flatMap((f) => [f.claim, f.story]), ...PAIRS.flatMap((p) => [p.says, p.clues].flat(9))];
+  const all = [...Object.values(content).flat(9), ...[...FACTS, ...FILMI].flatMap((f) => [f.claim, f.story]), ...PAIRS.flatMap((p) => [p.says, p.clues].flat(9))];
   assert.deepEqual(all.filter((line) => off.test(line)), []);
 });
 
@@ -306,10 +309,10 @@ test("spot the lie: the answer stays hidden until everyone has guessed, then the
   assert.equal(viewFor(s, ids[1]).round.lie, lie);
 });
 
-test("facts: a fresh order each table, and no repeats across tables until all 500 are used", () => {
-  const seen = new Set(), openers = new Set();
+test("facts: a fresh order each table, and every other one Bollywood, no repeats until a deck runs out", () => {
+  const seen = new Set(), openers = new Set(), filmi = new Set(FILMI.map((f) => f.claim)), used = new Set();
   let decks = null;
-  for (let night = 0; night < 10; night++) {
+  for (let night = 0; night < 20; night++) {
     const s = createRoom("ABCD", decks && JSON.parse(JSON.stringify(decks)));
     for (let i = 0; i < 2; i++) join(s, { token: token(i), name: "P" + i });
     const ids = s.players.map((p) => p.id);
@@ -317,8 +320,12 @@ test("facts: a fresh order each table, and no repeats across tables until all 50
     openers.add(s.round.claim);
     for (let k = 0; k < 50; k++) {
       while (s.round.game === "water") send(s, ids[0], "next");
-      assert.ok(!seen.has(s.round.claim), "repeat");
-      seen.add(s.round.claim);
+      const { claim } = s.round, film = k % 2 === 0;
+      assert.equal(filmi.has(claim), film);
+      const deck = film ? used : seen;
+      assert.ok(!deck.has(claim), "repeat");
+      deck.add(claim);
+      if (used.size === 100) used.clear();
       if (k === 49) break;
       ids.forEach((id) => send(s, id, "answer", { value: 0 }));
       send(s, ids[0], "next");
@@ -326,7 +333,7 @@ test("facts: a fresh order each table, and no repeats across tables until all 50
     decks = s.bags;
   }
   assert.equal(seen.size, 500);
-  assert.equal(openers.size, 10);
+  assert.ok(openers.size > 12, `${openers.size} openers`);
   assert.deepEqual(createRoom("ABCD", { junk: "no", bad: [1, "x"] }).bags, {});
 });
 
