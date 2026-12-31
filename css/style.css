@@ -28,7 +28,7 @@ body[data-game=likely] { --ground: #1F2F78; }
 body[data-game=never] { --ground: #4D1C5C; }
 body[data-game=split] { --ground: #123F5C; }
 body[data-game=sync] { --ground: #5A2150; }
-body[data-game=truth] { --ground: #6B2A12; }
+body[data-game=truth] { --ground: #6A1024; }
 body[data-game=fib] { --ground: #3B4310; }
 body[data-game=liar] { --ground: #651B3C; }
 body[data-game=scores] { --ground: #1D4A2C; }
@@ -83,6 +83,8 @@ fieldset { border: 0; padding: 0; min-width: 0; } legend { padding: 0 0 6px; fon
 .drinks label:has(:focus-visible) { outline: 3px solid var(--cream); outline-offset: 2px; }
 .join { display: flex; gap: 10px; align-items: flex-end; } .join .big { width: auto; min-height: 54px; padding: 0 20px; }
 .join input { text-transform: uppercase; letter-spacing: .14em; font: 400 22px/1 var(--display); }
+.order { background: var(--cream); color: var(--ink-dark); border-radius: 10px; padding: 14px 18px; display: grid; gap: 6px; }
+.order b { font: 400 30px/1 var(--display); }
 .or { text-align: center; color: var(--soft); margin: -6px 0; }
 .error { background: var(--red); color: var(--ink-dark); padding: 12px 14px; border-radius: 8px; font-weight: 600; }
 .busy { font: 400 21px/1.3 var(--display); }

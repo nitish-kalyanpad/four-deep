@@ -28,7 +28,7 @@ const blurbs = (v, w) => {
     never: two ? `Own up on your phone. The guilty ${w.pay}` : "Own up in secret, then work out who did it",
     split: two ? `Pick a side. Disagree and you both ${w.pay}` : `Pick a side. The smaller side ${w.pays}`,
     sync: two ? `Pick the same answer, or you both ${w.pay}` : `Match someone else's answer, or ${w.pay}`,
-    truth: `Bollywood gossip and dares. Answer, do it, or ${w.owe(2)}`,
+    truth: "18+. Filthy questions, lots of Bollywood. Spot who's lying",
     draw: v.players.length > 4 ? `The two slowest thumbs ${w.pay}` : `The slowest thumb ${w.pays}`,
     hilo: "Call the next card before the pot finds you",
   };
@@ -222,12 +222,24 @@ export function round(v) {
       : h`<h1>${turn} to call</h1>${hurry(v)}`}</section>`;
 
   if (r.stage === "choose") return h`<section>${title}
+    ${r.spicy && h`<p class="say">18+. Everyone here should be an adult and happy to play. Nobody has to do anything they don't want to.</p>`}
     <h1>${myTurn ? "Pick your poison" : `${turn} is choosing`}</h1>
     ${myTurn ? h`<div class="pair"><button class="slab a" data-act="choose" data-what="truth">Truth</button><button class="slab b" data-act="choose" data-what="dare">Dare</button></div>` : hurry(v)}</section>`;
+  if (r.stage === "bluff") return h`<section>${title}
+    <p class="say">${myTurn ? "Read this out, then answer it:" : `${turn} has to answer:`}</p><h1 class="q">${r.prompt}</h1>
+    ${myTurn ? h`<p class="order"><b>${r.lying ? "Lie" : "Tell the truth"}</b><span>Only you can see this. ${r.lying ? "Make something up and sell it." : "Make it sound like a lie."} If most of them read you right, you ${w.owe(1)}.</span></p>
+      <button class="line" data-act="pass">Not answering that, I'll ${w.owe(2)}</button>${waiting(v)}`
+    : mine ? waiting(v) : h`<p class="say">${who(v, v.turn)?.bot ? "Pretend players can't talk, so just guess." : "Hear the answer first. Their phone told them to be honest or to lie."} Guess wrong and you ${w.owe(1)}.</p>
+      <div class="pair"><button class="slab a" data-act="answer" data-value="0">True</button><button class="slab b" data-act="answer" data-value="1">Lie</button></div>`}</section>`;
+  if (r.stage === "bet") return h`<section>${title}
+    <p class="say">${myTurn ? "Your dare:" : `${turn}'s dare:`}</p><h1 class="q">${r.prompt}</h1>
+    ${myTurn ? h`<p class="say">Don't start yet. They're betting on whether you'll do it.</p>${waiting(v)}`
+    : mine ? waiting(v) : h`<p class="say">Will ${turn} do it? Bet wrong and you ${w.owe(1)}.</p>
+      <div class="pair"><button class="slab a" data-act="answer" data-value="0">Will do it</button><button class="slab b" data-act="answer" data-value="1">No chance</button></div>`}</section>`;
   if (r.stage === "perform") return h`<section>${title}
-    <p class="say">${r.what === "truth" ? (myTurn ? "Tell the table the truth:" : `${turn} has to answer:`) : (myTurn ? "Your dare:" : `${turn}'s dare:`)}</p>
+    <p class="say">${myTurn ? "The bets are in. Your dare:" : `The bets are in. ${turn}'s dare:`}</p>
     <h1 class="q">${r.prompt}</h1>
-    ${myTurn ? h`<button class="big" data-act="performed" data-done="1">${r.what === "truth" ? "Answered" : "Did it"}</button><button class="line" data-act="performed">No chance, I'll ${w.owe(2)}</button>` : hurry(v)}</section>`;
+    ${myTurn ? h`<button class="big" data-act="performed" data-done="1">Did it</button><button class="line" data-act="performed">No chance, I'll ${w.owe(2)}</button>` : hurry(v)}</section>`;
 
   // Kings from here on.
   if (r.stage === "draw") return h`<section>${title}
@@ -254,9 +266,9 @@ const pick = (v, p, act) => h`<button class="pick" style="--ink:${COLORS[p.color
 const cardhead = (r, what) => h`<div class="cardhead">${card(r.card, "deal")}<h1>${what}</h1></div>`;
 
 function waiting(v) {
-  const left = v.players.filter((p) => p.connected && !v.round.answered.includes(p.id));
-  return h`<p class="wait">Waiting for ${names(v, left.map((p) => p.id))}</p>
-    ${v.you === v.hostId && left.some((p) => !p.bot) && h`<button class="quiet" data-act="skip">Go without ${left.length === 1 ? "them" : "them all"}</button>`}`;
+  const left = v.players.filter((p) => p.connected && !v.round.answered.includes(p.id) && !(p.id === v.turn && ["bluff", "bet"].includes(v.round.stage)));
+  return h`<p class="wait">Waiting for ${left.length ? names(v, left.map((p) => p.id)) : "someone to come back"}</p>
+    ${v.you === v.hostId && (!left.length || left.some((p) => !p.bot)) && h`<button class="quiet" data-act="skip">${left.length ? `Go without ${left.length === 1 ? "them" : "them all"}` : "Move on"}</button>`}`;
 }
 const hurry = (v) => v.you === v.hostId && v.turn !== v.you && !who(v, v.turn)?.bot && h`<button class="quiet" data-act="skip">Skip ${name(v, v.turn)}</button>`;
 
@@ -283,6 +295,7 @@ function result(v) {
   return h`<section class="outcome ${mine ? "hit" : ""}"><p class="kicker">${NAMES[r.game]}</p>
     ${r.game === "kings" && kingsWhy(v)}
     ${r.game === "liar" && !r.void && h`<p class="verdict">${r.liar === v.you ? "You were the liar" : `${name(v, r.liar)} was the liar`}</p>`}
+    ${r.game === "truth" && "lying" in r && !r.void && h`<p class="verdict">${r.by === v.you ? "You were" : `${name(v, r.by)} was`} ${r.lying ? "lying" : "telling the truth"}</p>`}
     ${r.game === "fib" && h`<p class="verdict">${r.lie ? "That's a lie" : "That's true"}</p>`}
     <h1 class="shout">${dare?.state === "doing" ? "Dare!" : dare?.state === "done" ? "You're off the hook" : mine ? w.shout(mine) : nobody ? w.none : "You're safe"}</h1>
     ${dare?.state === "doing" ? h`<p class="dare">${dare.text}</p><button class="big" data-act="dared" data-done="1">Did it</button><button class="line" data-act="dared">No chance, I'll ${w.owe(mine)}</button>`
@@ -353,7 +366,14 @@ function why(v) {
         : h`<div><dt>Guilty</dt><dd>${names(v, owned)}</dd></div>`}</dl>`}
       ${who(v, r.teller) && h`<p class="verdict">Story time</p><p class="say">${r.teller === v.you ? "You've been picked. The table wants the full story." : `${name(v, r.teller)} has to tell the full story. Ask questions.`}</p>`}`;
   }
-  if (r.game === "truth") return h`<p class="say">${r.done === undefined ? "Skipped." : r.what === "truth" ? (r.done ? `${name(v, r.by)} answered. Believe it or don't.` : `${name(v, r.by)} wouldn't say.`) : r.done ? `${name(v, r.by)} did the dare.` : `${name(v, r.by)} backed out.`}</p>`;
+  if (r.game === "truth") {
+    if (r.void || r.done === undefined && !("lying" in r)) return h`<p class="say">Skipped, so this one doesn't count.</p>`;
+    const dare = r.what === "dare", right = dare ? (r.done ? 0 : 1) : r.lying ? 1 : 0;
+    const hit = voters(right), miss = voters(1 - right);
+    return h`<h1 class="q">${r.prompt}</h1>
+      ${dare ? h`<p class="say">${name(v, r.by)} ${r.done ? "did the dare." : "backed out."}</p>` : !("lying" in r) ? h`<p class="say">${name(v, r.by)} wouldn't answer. Read into that what you like.</p>` : ""}
+      ${hit.length + miss.length > 0 && h`<dl class="tally"><div><dt>${dare ? "Bet right" : "Got it"}</dt><dd>${names(v, hit) || "Nobody"}</dd></div><div><dt>${dare ? "Bet wrong" : "Fooled"}</dt><dd>${names(v, miss) || "Nobody"}</dd></div></dl>`}`;
+  }
   if (r.game === "sync") return h`${question(r)}<dl class="tally">${r.options.map((o, i) => [o, voters(i)]).filter(([, x]) => x.length).map(([o, x]) => h`<div><dt>${o}</dt><dd>${names(v, x)}</dd></div>`)}</dl>`;
   if (r.game === "split") return h`<dl class="tally">${r.options.map((o, i) => h`<div><dt>${o}</dt><dd>${names(v, voters(i)) || "Nobody"}</dd></div>`)}</dl>`;
   if (r.game === "draw" || r.stage === "race" || (r.game === "kings" && r.given)) {

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createRoom, join, act, botMove, viewFor, setConnected, removePlayer, GAMES } from "../js/engine.js";
 import { FACTS } from "../js/facts.js";
 import { PAIRS } from "../js/liar.js";
+import * as spicy from "../js/spicy.js";
 import { stamped } from "../stamp.mjs";
 import { readFileSync } from "node:fs";
 import * as content from "../js/content.js";
@@ -365,21 +366,44 @@ test("find the liar: needs three, and is called off if the liar leaves", () => {
   }
 });
 
-test("truth or dare is mostly Bollywood, whichever you pick, and starts with it", () => {
-  for (const what of ["truth", "dare"]) {
+// Plays one turn of Truth or dare with every other player giving `guess`.
+function turnOf(s, what, guess = 0) {
+  send(s, s.turn, "choose", { what });
+  const asked = s.round.prompt, on = s.turn;
+  for (const p of s.players) if (p.id !== on) send(s, p.id, "answer", { value: guess });
+  send(s, on, "performed", { done: true });
+  return asked;
+}
+
+test("truth or dare is mostly Bollywood, 18+ when picked by name and clean in House mix", () => {
+  for (const what of ["truth", "dare"]) for (const rude of [true, false]) {
     const { s, ids } = table(3), got = [], kind = what.toUpperCase() + "S";
-    act(s, ids[0], { type: "game", game: "truth" });
-    for (let i = 0; got.length < 20 && i < 200; i++) {
-      if (s.round.stage === "choose") { send(s, s.turn, "choose", { what }); got.push(s.round.prompt); send(s, s.turn, "performed", { done: true }); }
+    act(s, ids[0], { type: "game", game: rude ? "truth" : "shuffle" });
+    for (let i = 0; got.length < 20 && i < 4000; i++) {
+      if (s.round.game === "truth" && s.round.stage === "choose") got.push(turnOf(s, what));
       else if (s.round.stage === "reveal") send(s, ids[0], "next");
-      else s.players.forEach((p) => send(s, p.id, "ready"));
+      else if (s.round.stage === "guess") send(s, s.turn, "guess", { higher: true });
+      else act(s, ids[0], { type: "skip", n: s.n });
+      if (s.round.game === "draw" || s.round.stage === "armed") s.players.forEach((p) => send(s, p.id, "tap", { ms: 300 }));
     }
+    const lists = rude ? spicy : content, pre = rude ? "SPICY_" : "";
     const count = (list) => got.filter((p) => list.includes(p)).length;
-    assert.ok(content["BOLLYWOOD_" + kind].includes(got[0]));
-    assert.deepEqual([got.length, count(content["BOLLYWOOD_" + kind]), count(content["HOLLYWOOD_" + kind])], [20, 12, 4]);
+    assert.equal(got.length, 20);
+    assert.ok(lists[pre + "BOLLYWOOD_" + kind].includes(got[0]));
+    assert.equal(count(lists[pre + "BOLLYWOOD_" + kind]), 12);
+    assert.equal(count(rude ? Object.values(content).flat() : Object.values(spicy).flat()), 0);
     assert.equal(new Set(got).size, 20);
   }
 });
+
+test("the 18+ prompts: enough of them, all different, nobody undressed and no real stars", () => {
+  const all = Object.values(spicy).flat();
+  assert.equal(new Set(all).size, all.length);
+  assert.ok(spicy.SPICY_TRUTHS.length >= 45 && spicy.SPICY_BOLLYWOOD_TRUTHS.length >= 30 && spicy.SPICY_DARES.length >= 30 && spicy.SPICY_BOLLYWOOD_DARES.length >= 20);
+  assert.deepEqual(all.filter((p) => /\b(naked|nudes?|strip|undress\w*|topless|teen\w*|school\w*|kids?|child\w*|young\w*|Khan|Kapoor|Salman|Shah Rukh|Deepika|Alia|Priyanka|Ranveer|Akshay|Amitabh|Karan|Sridevi)\b/i.test(p)), []);
+  assert.deepEqual([...spicy.SPICY_BOLLYWOOD_TRUTHS, ...spicy.SPICY_BOLLYWOOD_DARES].filter((p) => !/Bollywood|Suhaag|Aa ja/.test(p)), []);
+});
+
 
 test("every Bollywood prompt is plainly about Bollywood", () => {
   const plain = /Bollywood|Khan\b|Shah Rukh|Salman|Amitabh|Akshay|Ranveer|Deepika|Kapoor|Karan|Sridevi|Baburao|Gabbar|Geet|Bigg Boss|Hera Pheri|3 Idiots|Munna Bhai|Munni|Dil Chahta Hai|Zindagi Na|Filmfare|Indian Idol|Naatu|Mogambo|Kitne aadmi|Picture abhi/;
@@ -443,15 +467,69 @@ test("dares: the host can move on, and a dropped phone doesn't block", () => {
   }
 });
 
-test("truth or dare: refusing costs 2, then it's the next player's turn", () => {
+test("truth or dare: only the one answering knows if it's a lie, and the rest guess", () => {
+  for (const always of [0, 0.9]) { // told to lie, told to be honest
+    const { s, ids } = table(4), lie = always < 0.5 ? 1 : 0;
+    act(s, ids[0], { type: "game", game: "truth" });
+    assert.equal(send(s, ids[1], "choose", { what: "truth" }), false);
+    send(s, ids[0], "choose", { what: "truth" }, () => always);
+    assert.equal(viewFor(s, ids[0]).round.lying, !!lie);
+    assert.ok(!JSON.stringify(viewFor(s, ids[1])).includes("lying"));
+    assert.equal(send(s, ids[0], "answer", { value: 0 }), false);
+    send(s, ids[1], "answer", { value: lie });
+    send(s, ids[2], "answer", { value: lie });
+    assert.equal(s.round.stage, "bluff");
+    send(s, ids[3], "answer", { value: 1 - lie });
+    assert.deepEqual(sips(s), [1, 0, 0, 1]); // read by two of three
+    assert.equal(viewFor(s, ids[1]).round.lying, !!lie);
+    assert.equal(s.turn, ids[1]);
+  }
+});
+
+test("truth or dare: refusing to answer costs 2 and gives nothing away", () => {
   const { s, ids } = table(3);
   act(s, ids[0], { type: "game", game: "truth" });
-  assert.equal(send(s, ids[1], "choose", { what: "truth" }), false);
   send(s, ids[0], "choose", { what: "truth" });
-  send(s, ids[0], "performed", { done: false });
+  send(s, ids[1], "answer", { value: 1 });
+  assert.equal(send(s, ids[1], "pass"), false);
+  assert.ok(send(s, ids[0], "pass"));
   assert.deepEqual(sips(s), [2, 0, 0]);
+  assert.ok(!JSON.stringify(viewFor(s, ids[1])).includes("lying"));
+  assert.match(String(ui.round(viewFor(s, ids[1]))), /wouldn.{1,6}t answer/);
   assert.equal(send(s, ids[0], "dare"), false);
   assert.equal(s.turn, ids[1]);
+});
+
+test("truth or dare: dares are bet on first, and backing out costs 2", () => {
+  for (const done of [true, false]) {
+    const { s, ids } = table(3);
+    act(s, ids[0], { type: "game", game: "truth" });
+    send(s, ids[0], "choose", { what: "dare" });
+    assert.equal(send(s, ids[0], "performed", { done }), false);
+    send(s, ids[1], "answer", { value: 0 });
+    send(s, ids[2], "answer", { value: 1 });
+    assert.equal(s.round.stage, "perform");
+    send(s, ids[0], "performed", { done });
+    assert.deepEqual(sips(s), done ? [0, 0, 1] : [2, 1, 0]);
+  }
+});
+
+test("truth or dare: if the one on the spot leaves, nobody owes anything", () => {
+  for (const what of ["truth", "dare"]) for (const how of ["leave", "vanish"]) {
+    const { s, ids } = table(3);
+    act(s, ids[0], { type: "game", game: "truth" });
+    turnOf(s, "truth");
+    s.players.forEach((p) => { p.sips = 0; });
+    send(s, ids[0], "next");
+    send(s, ids[1], "choose", { what });
+    send(s, ids[2], "answer", { value: 1 });
+    if (how === "leave") removePlayer(s, ids[1]);
+    else { setConnected(s, ids[1], false); send(s, ids[0], "skip"); }
+    assert.equal(s.round.stage, "reveal");
+    assert.ok(s.players.every((p) => p.sips === 0));
+    assert.equal(s.turn, ids[2]);
+    assert.match(String(ui.round(viewFor(s, ids[0]))), /count/);
+  }
 });
 
 test("no-drinks mode: host only, only between games, and it resets the tally", () => {
@@ -498,6 +576,7 @@ test("thousands of random moves: nothing sticks, throws or over-pours", () => {
         send(s, pid, "guess", { higher: rng() < 0.5 }, rng);
         send(s, pid, "choose", { what: rng() < 0.5 ? "truth" : "dare" }, rng);
         send(s, pid, "performed", { done: rng() < 0.5 }, rng);
+        if (rng() < 0.05) send(s, pid, "pass", {}, rng);
         send(s, pid, "draw", {}, rng);
         send(s, pid, "pick", { id: other }, rng);
         send(s, pid, "rule", { text: "Rule" }, rng);

@@ -4,13 +4,14 @@
 import { LIKELY, NEVER, SPLIT, CATEGORIES, RULES, DARES, TRUTHS, SYNC, BOLLYWOOD_TRUTHS, BOLLYWOOD_DARES, HOLLYWOOD_TRUTHS, HOLLYWOOD_DARES } from "./content.js";
 import { FACTS } from "./facts.js";
 import { PAIRS } from "./liar.js";
+import { SPICY_TRUTHS, SPICY_DARES, SPICY_BOLLYWOOD_TRUTHS, SPICY_BOLLYWOOD_DARES } from "./spicy.js";
 import { MAX_PLAYERS, PRETEND_PLAYERS, MAX_SIPS_PER_ROUND, WATER_EVERY } from "./config.js";
 
 export const DRINKS = ["pint", "wine", "tumbler", "soft"];
 export const GAMES = ["shuffle", "fib", "liar", "kings", "likely", "never", "split", "sync", "truth", "draw", "hilo"];
 export const STAKES = ["drinks", "points"]; // points is the no-drinks version
 const SHUFFLED = GAMES.filter((g) => g !== "shuffle" && g !== "kings");
-const TURN_STAGES = ["guess", "draw", "pick", "rule", "choose", "perform"];
+const TURN_STAGES = ["guess", "draw", "pick", "rule", "choose", "bluff", "bet", "perform"];
 const SUITS = ["S", "H", "D", "C"];
 export const NEEDS_THREE = ["liar"]; // no use to two people
 // What Truth or dare asks, in turn: Bollywood three times in five, first one included.
@@ -18,6 +19,13 @@ const FILM_MIX = ["bollywood", "bollywood", "hollywood", "bollywood", "general"]
 const PROMPTS = {
   truth: { bollywood: BOLLYWOOD_TRUTHS, hollywood: HOLLYWOOD_TRUTHS, general: TRUTHS },
   dare: { bollywood: BOLLYWOOD_DARES, hollywood: HOLLYWOOD_DARES, general: DARES },
+};
+// The 18+ version, played when the host picks Truth or dare by name. In House
+// mix it keeps to the clean prompts above.
+const SPICY_MIX = ["bollywood", "general", "bollywood", "general", "bollywood"];
+const SPICY = {
+  truth: { bollywood: SPICY_BOLLYWOOD_TRUTHS, general: SPICY_TRUTHS },
+  dare: { bollywood: SPICY_BOLLYWOOD_DARES, general: SPICY_DARES },
 };
 const ALL_DARES = [...DARES, ...BOLLYWOOD_DARES, ...HOLLYWOOD_DARES];
 const TIMEOUT_MS = 3000;
@@ -28,6 +36,8 @@ const COLLECTS = {
   brief: { liar: "ready" },
   accuse: { never: "vote", liar: "vote" },
   ready: { draw: "ready" },
+  bluff: { truth: "answer" }, // 0 for true, 1 for a lie
+  bet: { truth: "answer" }, // 0 for they'll do it, 1 for they won't
   armed: { draw: "tap" },
   race: { kings: "tap" },
 };
@@ -52,6 +62,8 @@ export const cleanName = (s) =>
 const sameName = (a, b) => a.toLocaleLowerCase() === b.toLocaleLowerCase();
 const player = (s, id) => s.players.find((p) => p.id === id);
 const here = (s) => s.players.filter((p) => p.connected);
+// The player on the spot doesn't get to guess about themselves.
+const sitsOut = (s, id) => id === s.turn && ["bluff", "bet"].includes(s.round.stage);
 
 // Seats a player, or gives them their old seat back. The token is a secret only
 // that phone knows; a matching name also works if the seat's phone has dropped.
@@ -112,7 +124,7 @@ export function botMove(s, rng = Math.random) {
 
   const wanted = COLLECTS[r.stage]?.[r.game];
   if (wanted) {
-    const bot = bots.find((p) => !(p.id in r.in));
+    const bot = bots.find((p) => !(p.id in r.in) && !sitsOut(s, p.id));
     if (!bot) return null;
     if (wanted === "ready") return move(bot.id, { type: "ready" });
     if (wanted === "vote") return move(bot.id, { type: "vote", id: someone(s.players.filter((p) => p !== bot)) });
@@ -144,16 +156,15 @@ export function setConnected(s, id, connected, rng = Math.random) {
 export function removePlayer(s, id, rng = Math.random) {
   if (!player(s, id) || id === s.hostId) return false;
   if (s.turn === id) {
-    if (s.round && TURN_STAGES.includes(s.round.stage)) skip(s, rng);
+    if (s.round?.game === "truth" && ["bluff", "bet", "perform"].includes(s.round.stage)) callOff(s);
+    else if (s.round && TURN_STAGES.includes(s.round.stage)) skip(s, rng);
     if (s.turn === id) passTurn(s);
   }
   s.players = s.players.filter((p) => p.id !== id);
   const r = s.round;
   // No liar, or nobody left to hide among: call the round off.
   if (r?.game === "liar" && r.stage !== "reveal" && (r.secret.liar === id || s.players.length < 3)) {
-    r.void = true;
-    r.in = {};
-    reveal(s, {});
+    callOff(s);
   }
   if (r?.in && r.stage !== "reveal") {
     delete r.in[id];
@@ -233,7 +244,15 @@ export function act(s, pid, a, rng = Math.random) {
 
   const wanted = COLLECTS[r.stage]?.[r.game];
   if (wanted) {
-    if (a.type !== wanted || pid in r.in) return false;
+    // Rather not answer? Pay up and nobody finds out what the phone told you.
+    if (r.stage === "bluff" && a.type === "pass" && pid === s.turn) {
+      delete r.secret;
+      r.in = {};
+      r.done = false;
+      reveal(s, { [pid]: 2 });
+      return true;
+    }
+    if (a.type !== wanted || pid in r.in || sitsOut(s, pid)) return false;
     let v = true;
     if (wanted === "vote") { if (!player(s, a.id) || (r.stage === "accuse" && a.id === pid)) return false; v = a.id; }
     if (wanted === "answer") { if (!Number.isInteger(a.value) || a.value < 0 || a.value >= (r.options?.length ?? 2)) return false; v = a.value; }
@@ -254,14 +273,20 @@ export function act(s, pid, a, rng = Math.random) {
   if (r.stage === "choose" && a.type === "choose" && (a.what === "truth" || a.what === "dare")) {
     r.what = a.what;
     s.asked ??= { truth: 0, dare: 0 }; // counted apart, so always picking one still gets the full mix
-    const about = FILM_MIX[s.asked[a.what]++ % FILM_MIX.length];
-    r.prompt = deal(s, `${about} ${a.what} `, PROMPTS[a.what][about], rng);
-    r.stage = "perform";
+    const mix = r.spicy ? SPICY_MIX : FILM_MIX, about = mix[s.asked[a.what]++ % mix.length];
+    r.prompt = deal(s, `${r.spicy ? "spicy " : ""}${about} ${a.what} `, (r.spicy ? SPICY : PROMPTS)[a.what][about], rng);
+    // Truth: the phone tells you whether to lie, and the rest work out which it was.
+    // Dare: the rest bet on whether you'll go through with it.
+    r.in = {};
+    if (a.what === "truth") r.secret = { lying: rng() < 0.5 };
+    r.stage = a.what === "truth" ? "bluff" : "bet";
     return true;
   }
   if (r.stage === "perform" && a.type === "performed" && typeof a.done === "boolean") {
     r.done = a.done;
-    reveal(s, a.done ? {} : { [pid]: 2 });
+    const sips = Object.fromEntries(Object.entries(r.in).filter(([id, bet]) => player(s, id) && bet !== (a.done ? 0 : 1)).map(([id]) => [id, 1]));
+    if (!a.done) sips[pid] = 2;
+    reveal(s, sips);
     return true;
   }
   if (r.stage === "rule" && a.type === "rule") {
@@ -317,7 +342,7 @@ function startRound(s, rng) {
     const [prompt, options] = deal(s, "sync", SYNC, rng);
     s.round = { game, stage: "vote", prompt, options, in: {} };
   }
-  if (game === "truth") s.round = { game, stage: "choose" };
+  if (game === "truth") s.round = { game, stage: "choose", spicy: s.mode === "truth" };
   if (game === "draw") s.round = { game, stage: "ready", in: {} };
   if (game === "hilo") s.round = { game, stage: "guess", card: card(rng), pot: 1, last: null };
   if (game === "kings") {
@@ -332,13 +357,14 @@ function startRound(s, rng) {
 function settle(s, rng) {
   const r = s.round;
   if (!r || !COLLECTS[r.stage]?.[r.game]) return;
-  const waiting = here(s);
+  const waiting = here(s).filter((p) => !sitsOut(s, p.id));
   if (waiting.length && waiting.every((p) => p.id in r.in)) finish(s, rng);
 }
 
 // The host's way past someone who has wandered off.
 function skip(s, rng) {
   const r = s.round;
+  if (sitsOut(s, s.turn) && !player(s, s.turn)?.connected) return callOff(s);
   if (COLLECTS[r.stage]?.[r.game]) return finish(s, rng);
   if (["guess", "draw", "choose"].includes(r.stage)) return passTurn(s);
   reveal(s, {});
@@ -354,6 +380,13 @@ function finish(s, rng) {
     return;
   }
   if (r.game === "liar") return accusations(s, entries, [r.secret.liar]);
+  if (r.stage === "bet") { r.stage = "perform"; return; }
+  if (r.stage === "bluff") {
+    // Guess wrong and pay 1. If most of them saw through you, you pay 1 instead.
+    const wrong = entries.filter(([, v]) => v !== (r.secret.lying ? 1 : 0)), sips = Object.fromEntries(wrong.map(([id]) => [id, 1]));
+    if (entries.length - wrong.length > wrong.length) sips[s.turn] = 1;
+    return reveal(s, sips);
+  }
   if (r.stage === "ready") {
     r.stage = "armed";
     r.delay = 1800 + int(rng, 3700);
@@ -429,6 +462,13 @@ const alone = (losers, everyone) => (losers.length === 1 && everyone.length > 2 
 
 // Players part-way through a dare. Everyone waits for them.
 const daring = (s) => here(s).filter((p) => s.round.dares?.[p.id]?.state === "doing");
+
+// The person it was about has gone, so nobody owes anything.
+function callOff(s) {
+  s.round.void = true;
+  s.round.in = {};
+  reveal(s, {});
+}
 
 function reveal(s, sips) {
   const total = { ...sips };
@@ -545,6 +585,7 @@ export function viewFor(s, pid) {
     round = { ...rest };
     if (secret && r.stage === "reveal") Object.assign(round, secret);
     // Each phone is told its own statement, but not that it's the odd one.
+    else if (secret && "lying" in secret) { if (pid === s.turn) round.lying = secret.lying; }
     else if (secret?.liar) round.statement = pid === secret.liar ? secret.odd : secret.civil;
     if (given) {
       round.answered = Object.keys(given);

@@ -175,7 +175,7 @@ function drawBar(v) {
   const key = v.you + v.players.map((p) => p.id + p.name + p.drink).join();
   if (key !== barKey) { barKey = key; bar.innerHTML = v.players.map((p) => ui.seat(v, p)).join(""); }
   const r = v.mode && v.round;
-  const turnBased = r && ["guess", "draw", "pick", "rule", "choose", "perform"].includes(r.stage);
+  const turnBased = r && ["guess", "draw", "pick", "rule", "choose", "bluff", "bet", "perform"].includes(r.stage);
   for (const p of v.players) {
     const el = $(`[data-seat="${p.id}"]`, bar);
     $(".glass", el).style.setProperty("--drop", ui.drop(p) + "px");
@@ -262,7 +262,10 @@ main.addEventListener("keydown", (e) => { if (e.target.closest("[data-pad]") && 
 
 const here = (a) => ({ n: view.n, stage: view.round?.stage, ...a });
 const does = {
-  game: (d) => game.act({ type: "game", game: d.game }),
+  async game(d) {
+    if (d.game === "truth" && !(await ask("This one's 18+ and very rude. Is everyone at the table an adult who wants to play it?", "Yes, start"))) return;
+    game?.act({ type: "game", game: d.game });
+  },
   vote: (d) => game.act(here({ type: "vote", id: d.id })),
   answer: (d) => game.act(here({ type: "answer", value: +d.value })),
   ready: () => game.act(here({ type: "ready" })),
@@ -273,6 +276,7 @@ const does = {
   skip: () => game.act(here({ type: "skip" })),
   sip: () => { game.act({ type: "sip" }); toast(`One more ${view.stakes === "points" ? "point" : "sip"} logged. `, () => game?.act({ type: "unsip" })); },
   choose: (d) => game.act(here({ type: "choose", what: d.what })),
+  pass: () => game.act(here({ type: "pass" })),
   performed: (d) => game.act(here({ type: "performed", done: d.done === "1" })),
   idea: (d) => { const box = $("#rule [name=text]"); box.value = d.text; box.focus(); },
   dare: () => game.act(here({ type: "dare" })),
